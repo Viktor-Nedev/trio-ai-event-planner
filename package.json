@@ -1,0 +1,27 @@
+{
+  "name": "trio-event-planner",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "TRIO — an AI event planner where three agents (Mastermind, Workhorse, Devil's Advocate) plan, build and stress-test your event.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "gsap": "^3.12.5",
+    "lenis": "^1.1.13",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11",
+    "vitest": "^2.1.9"
+  }
+}

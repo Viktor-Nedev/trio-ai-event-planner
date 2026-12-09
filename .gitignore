@@ -1,0 +1,10 @@
+node_modules
+dist
+.env
+.env.*
+assets-raw
+.claude
+CLAUDE.md
+*.log
+.DS_Store
+__pycache__
