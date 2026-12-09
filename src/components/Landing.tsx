@@ -2,7 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { IMG, Mascot, Prop } from './Art';
-import { scrollToId } from '../App';
+import { go, scrollToId, type Route } from '../App';
+import { useTilt } from './fx';
 
 const REPO = 'https://github.com/Viktor-Nedev/trio-ai-event-planner';
 
@@ -81,25 +82,46 @@ export function Magnetic({ children, className, onClick, type }: { children: Rea
   );
 }
 
+/* ------------------------------------------------------------------ Scroll progress */
+export function ScrollProgress() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const set = gsap.quickSetter(ref.current, 'scaleX');
+    const on = () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      set(max > 0 ? Math.min(1, scrollY / max) : 0);
+    };
+    on();
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, []);
+  return <div className="scroll-progress" ref={ref} aria-hidden />;
+}
+
 /* ------------------------------------------------------------------ Nav */
-export function Nav() {
+export function Nav({ route }: { route: Route }) {
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 40);
     window.addEventListener('scroll', on, { passive: true });
     return () => window.removeEventListener('scroll', on);
   }, []);
+  const home = route === 'home';
   return (
     <header className={`nav ${scrolled ? 'nav--solid' : ''}`}>
-      <a href="#top" className="logo" onClick={(e) => { e.preventDefault(); scrollToId('top'); }}>
+      <a href="#top" className="logo" onClick={(e) => { e.preventDefault(); go('home'); }}>
         <span className="logo-dots"><i /><i /><i /></span>trio<em>.</em>
       </a>
       <nav className="nav-links">
-        <a href="#agents" onClick={(e) => { e.preventDefault(); scrollToId('agents'); }}>The agents</a>
-        <a href="#loop" onClick={(e) => { e.preventDefault(); scrollToId('loop'); }}>How it works</a>
+        <a href="#agents" onClick={(e) => { e.preventDefault(); go('home', 'agents'); }}>The agents</a>
+        <a href="#loop" onClick={(e) => { e.preventDefault(); go('home', 'loop'); }}>How it works</a>
         <a href={REPO} target="_blank" rel="noreferrer">GitHub</a>
       </nav>
-      <button className="nav-cta" onClick={() => scrollToId('plan')}>Plan an event <span>→</span></button>
+      {home ? (
+        <button className="nav-cta" onClick={() => go('plan')}>Plan an event <span>→</span></button>
+      ) : (
+        <button className="nav-cta nav-cta--back" onClick={() => go('home')}><span>←</span> Back to the show</button>
+      )}
     </header>
   );
 }
@@ -181,6 +203,7 @@ export function Hero({ ready }: { ready: boolean }) {
           <i className="cloud c1" /><i className="cloud c2" /><i className="cloud c3" />
         </div>
       )}
+      {IMG['hero-venue'] && <div className="beams" aria-hidden><i /><i /><i /></div>}
       <div className="float-prop fp1"><Prop id="prop-balloon" /></div>
       <div className="float-prop fp2"><Prop id="prop-ticket" /></div>
       <div className="float-prop fp3"><Prop id="prop-coins" /></div>
@@ -201,14 +224,16 @@ export function Hero({ ready }: { ready: boolean }) {
           Tell us the event, date, budget and guest count. <b className="t-amber">Mastermind</b> plans it, <b className="t-mint">Workhorse</b> builds it, and <b className="t-coral">Devil's Advocate</b> tries to break it — so you get a schedule, budget split and checklist that have already survived an argument.
         </p>
         <div className="hero-ctas">
-          <Magnetic className="btn--primary" onClick={() => scrollToId('plan')}>Assemble the trio →</Magnetic>
+          <Magnetic className="btn--primary" onClick={() => go('plan')}>Assemble the trio →</Magnetic>
           <button className="btn-ghost" onClick={() => scrollToId('agents')}>Meet the agents</button>
         </div>
       </div>
 
-      <svg className="layer layer-far" viewBox="0 0 1600 600" preserveAspectRatio="xMidYMax slice" aria-hidden>
-        <path d="M0 400 C200 340 380 372 600 330 C820 288 1000 352 1200 318 C1400 284 1500 330 1600 312 V600 H0Z" fill="var(--hill-far)" />
-      </svg>
+      {!IMG['hero-venue'] && (
+        <svg className="layer layer-far" viewBox="0 0 1600 600" preserveAspectRatio="xMidYMax slice" aria-hidden>
+          <path d="M0 400 C200 340 380 372 600 330 C820 288 1000 352 1200 318 C1400 284 1500 330 1600 312 V600 H0Z" fill="var(--hill-far)" />
+        </svg>
+      )}
       {IMG['hero-venue'] ? (
         <img className="layer layer-mid venue-img" src={IMG['hero-venue']} alt="" />
       ) : (
@@ -244,7 +269,12 @@ export function Hero({ ready }: { ready: boolean }) {
           </g>
         </svg>
       )}
-      <svg className="layer layer-near" viewBox="0 0 1600 600" preserveAspectRatio="xMidYMax slice" aria-hidden>
+      {IMG['hero-venue'] ? (
+        <svg className="layer layer-near near-lite" viewBox="0 0 1600 200" preserveAspectRatio="none" aria-hidden>
+          <path d="M0 120 C300 70 600 110 900 84 C1200 58 1400 96 1600 76 V200 H0Z" fill="var(--night)" />
+        </svg>
+      ) : (
+        <svg className="layer layer-near" viewBox="0 0 1600 600" preserveAspectRatio="xMidYMax slice" aria-hidden>
         <path d="M0 540 C300 492 600 520 900 498 C1200 476 1400 510 1600 488 V600 H0Z" fill="var(--hill-near)" />
         <path d="M120 470 V520 M800 440 V500 M1480 450 V500" stroke="#1a0c24" strokeWidth="6" />
         <path d="M120 470 Q460 560 800 440 Q1140 540 1480 450" fill="none" stroke="#1a0c24" strokeWidth="2" />
@@ -253,6 +283,7 @@ export function Hero({ ready }: { ready: boolean }) {
         ))}
       </svg>
 
+      )}
       <div className="hero-mascots">
         <div className="hero-mascot hm-workhorse" data-hover><span className="bubble b-mint">I'll build it!</span><Mascot id="workhorse" /></div>
         <div className="hero-mascot hm-mastermind" data-hover><span className="bubble b-amber">I'll plan it.</span><Mascot id="mastermind" /></div>
@@ -276,15 +307,31 @@ function Stars() {
 
 /* ------------------------------------------------------------------ Marquee */
 export function Marquee() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current!;
+    const skew = gsap.quickTo(el.parentElement!, '--mq-skew', { duration: 0.5, ease: 'power3' });
+    let last = scrollY;
+    let raf = 0;
+    const tick = () => {
+      const v = scrollY - last;
+      last = scrollY;
+      skew(gsap.utils.clamp(-14, 14, v * 0.5));
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, []);
   const items = ['College fests', 'Workshops', 'Birthdays', 'Weddings', 'Conferences', 'Meetups'];
+  const icons = ['type-fest', 'type-workshop', 'type-birthday', 'type-wedding', 'type-conference', 'type-meetup'];
   const row = [...items, ...items];
   return (
     <div className="marquee" aria-hidden>
-      <div className="marquee-track">
+      <div className="marquee-track" ref={ref}>
         {[0, 1].map((k) => (
           <div className="marquee-row" key={k}>
             {row.map((t, i) => (
-              <span key={i}>{t}<i>✦</i></span>
+              <span key={i}>{t}<i>{IMG[icons[i % 6]] ? <img src={IMG[icons[i % 6]]} alt="" /> : '✦'}</i></span>
             ))}
           </div>
         ))}
@@ -311,6 +358,11 @@ const AGENTS = [
     quote: '“Food is ₹60 a head for 400 people. That’s not a fest, that’s a famine. Fix it.”',
   },
 ];
+
+function TiltMascot({ id }: { id: 'mastermind' | 'workhorse' | 'advocate' }) {
+  const ref = useTilt<HTMLDivElement>(12);
+  return <div className="ap-mascot" ref={ref} data-hover><Mascot id={id} /></div>;
+}
 
 export function TrioSection() {
   const root = useRef<HTMLElement>(null);
@@ -349,7 +401,7 @@ export function TrioSection() {
         {AGENTS.map((a) => (
           <article className={`agent-panel ap-${a.color}`} key={a.id}>
             <div className="ap-num ap-anim">{a.n}</div>
-            <div className="ap-mascot"><Mascot id={a.id} /></div>
+            <TiltMascot id={a.id} />
             <div className="ap-body">
               <p className="eyebrow ap-anim">{a.role}</p>
               <h3 className="ap-name ap-anim">{a.name}</h3>
@@ -417,8 +469,50 @@ export function LoopSection() {
   );
 }
 
+/* ------------------------------------------------------------------ Showtime (CTA into the planner page) */
+export function Showtime() {
+  const root = useRef<HTMLElement>(null);
+  const ticket = useTilt<HTMLButtonElement>(14);
+  useLayoutEffect(() => {
+    const ctx = gsap.context(() => {
+      gsap.fromTo('.st-ticket-wrap', { rotateY: -50, rotateZ: -18, yPercent: 30 }, { rotateY: 18, rotateZ: 4, yPercent: -10, ease: 'none', scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'bottom top', scrub: true } });
+      gsap.from('.st-copy .line > span', { yPercent: 110, stagger: 0.1, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '.st-copy', start: 'top 80%' } });
+      gsap.from('.st-copy .st-fade', { y: 40, autoAlpha: 0, stagger: 0.12, duration: 0.8, scrollTrigger: { trigger: '.st-copy', start: 'top 70%' } });
+      gsap.utils.toArray<HTMLElement>('.st-prop').forEach((el, i) => {
+        gsap.fromTo(el, { yPercent: 60 + i * 30 }, { yPercent: -60 - i * 40, rotate: i % 2 ? 25 : -25, ease: 'none', scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'bottom top', scrub: true } });
+      });
+    }, root);
+    return () => ctx.revert();
+  }, []);
+  return (
+    <section className="showtime" ref={root}>
+      <div className="st-prop sp1"><Prop id="prop-gift" /></div>
+      <div className="st-prop sp2"><Prop id="prop-calendar" /></div>
+      <div className="st-prop sp3"><Prop id="prop-coins" /></div>
+      <div className="st-prop sp4"><Prop id="prop-balloon" /></div>
+      <div className="st-copy">
+        <p className="eyebrow st-fade">Showtime</p>
+        <h2 className="display">
+          <span className="line"><span>Your event.</span></span>
+          <span className="line"><span><em>Their</em> argument.</span></span>
+          <span className="line"><span>Your plan.</span></span>
+        </h2>
+        <p className="lede st-fade">Grab the golden ticket — the trio is waiting backstage with a pen, a hard hat and a magnifying glass.</p>
+        <div className="st-fade"><Magnetic className="btn--primary" onClick={() => go('plan')}>Go backstage →</Magnetic></div>
+      </div>
+      <div className="st-ticket-wrap">
+        <button className="st-ticket" ref={ticket} onClick={() => go('plan')} aria-label="Open the planner" data-hover>
+          <Prop id="prop-ticket" />
+          <span className="st-ticket-label"><small>Admit one</small>BACKSTAGE<small>trio · event planner</small></span>
+          <span className="glare" style={IMG['prop-ticket'] ? { WebkitMaskImage: `url(${IMG['prop-ticket']})`, maskImage: `url(${IMG['prop-ticket']})` } : undefined} />
+        </button>
+      </div>
+    </section>
+  );
+}
+
 /* ------------------------------------------------------------------ Footer */
-export function Footer() {
+export function Footer({ route }: { route: Route }) {
   const ref = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
@@ -427,12 +521,21 @@ export function Footer() {
     }, ref);
     ScrollTrigger.refresh();
     return () => ctx.revert();
-  }, []);
+  }, [route]);
   return (
     <footer className="footer" ref={ref}>
       <div className="footer-top">
-        <p className="footer-cta">Got an event coming up?</p>
-        <Magnetic className="btn--primary" onClick={() => scrollToId('plan')}>Let the trio argue about it →</Magnetic>
+        {route === 'home' ? (
+          <>
+            <p className="footer-cta">Got an event coming up?</p>
+            <Magnetic className="btn--primary" onClick={() => go('plan')}>Let the trio argue about it →</Magnetic>
+          </>
+        ) : (
+          <>
+            <p className="footer-cta">Curious how they argue?</p>
+            <Magnetic className="btn--primary" onClick={() => go('home', 'agents')}>Meet the agents →</Magnetic>
+          </>
+        )}
       </div>
       <div className="footer-trio">
         {IMG['trio'] ? <img src={IMG['trio']} alt="" className="footer-trio-img" /> : (

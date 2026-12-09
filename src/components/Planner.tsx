@@ -5,10 +5,11 @@ import { addDays, money, todayIso } from '../lib/time';
 import { KB } from '../agents/knowledge';
 import { runTrio } from '../agents/orchestrator';
 import { getKey, setKey } from '../agents/gemini';
-import { Mascot, Prop } from './Art';
+import { IMG, Mascot, Prop } from './Art';
 import { Magnetic } from './Landing';
 import Results from './Results';
-import { scrollToId } from '../App';
+import { go, scrollToId } from '../App';
+import { confetti } from '../lib/confetti';
 
 const TYPES: EventType[] = ['fest', 'workshop', 'birthday', 'wedding', 'conference', 'meetup'];
 const CURRENCIES = ['INR', 'USD', 'EUR', 'GBP'];
@@ -31,7 +32,7 @@ const AGENT_META: Record<AgentId, { name: string; color: string }> = {
   system: { name: 'System', color: 'cream' },
 };
 
-export default function Planner() {
+export default function Planner({ ready }: { ready: boolean }) {
   const [input, setInput] = useState<EventInput>(defaultInput);
   const [engine, setEngine] = useState<'gemini' | 'offline'>(getKey() ? 'gemini' : 'offline');
   const [keyDraft, setKeyDraft] = useState('');
@@ -46,7 +47,7 @@ export default function Planner() {
   const [error, setError] = useState('');
   const abort = useRef<AbortController | null>(null);
   const logRef = useRef<HTMLDivElement>(null);
-  const root = useRef<HTMLElement>(null);
+  const root = useRef<HTMLDivElement>(null);
   const idc = useRef(0);
 
   const set = <K extends keyof EventInput>(k: K, v: EventInput[K]) => setInput((p) => ({ ...p, [k]: v }));
@@ -54,12 +55,39 @@ export default function Planner() {
 
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
-      gsap.from('.plan-head > *', { y: 60, autoAlpha: 0, stagger: 0.1, scrollTrigger: { trigger: '.plan-head', start: 'top 80%' } });
-      gsap.from('.ticket', { y: 120, rotate: -3, autoAlpha: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.ticket', start: 'top 85%' } });
-      gsap.from('.stage', { y: 120, rotate: 3, autoAlpha: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.stage', start: 'top 85%' } });
+      gsap.set('.ph-title .tw > span', { yPercent: 120, rotate: 6 });
+      gsap.set(['.ph-eyebrow', '.ph-sub', '.presets > *'], { autoAlpha: 0, y: 26 });
+      gsap.set('.ph-mascot', { yPercent: 80, autoAlpha: 0 });
+      gsap.set('.ph-prop', { scale: 0, autoAlpha: 0 });
+      gsap.set(['.ticket', '.stage'], { y: 140, autoAlpha: 0 });
+      gsap.to('.ph-venue', { yPercent: 18, ease: 'none', scrollTrigger: { trigger: '.plan-hero', start: 'top top', end: 'bottom top', scrub: true } });
+      gsap.to('.ph-copy', { yPercent: 30, autoAlpha: 0.2, ease: 'none', scrollTrigger: { trigger: '.plan-hero', start: 'top top', end: 'bottom top', scrub: true } });
     }, root);
     return () => ctx.revert();
   }, []);
+
+  useEffect(() => {
+    if (!ready) return;
+    const ctx = gsap.context(() => {
+      gsap.timeline({ delay: 0.25 })
+        .to('.ph-eyebrow', { autoAlpha: 1, y: 0, duration: 0.6 })
+        .to('.ph-title .tw > span', { yPercent: 0, rotate: 0, duration: 1.1, stagger: 0.07, ease: 'expo.out' }, '-=0.4')
+        .to('.ph-sub', { autoAlpha: 1, y: 0, duration: 0.7 }, '-=0.8')
+        .to('.presets > *', { autoAlpha: 1, y: 0, stagger: 0.06, duration: 0.5, ease: 'back.out(2)' }, '-=0.5')
+        .to('.ph-prop', { scale: 1, autoAlpha: 1, stagger: 0.08, duration: 0.9, ease: 'elastic.out(1,0.55)' }, '-=0.9')
+        .to('.ph-mascot', { yPercent: 0, autoAlpha: 1, stagger: 0.1, duration: 1, ease: 'back.out(1.5)' }, '-=1')
+        .to('.ticket', { y: 0, autoAlpha: 1, duration: 1.1, ease: 'expo.out' }, '-=0.9')
+        .to('.stage', { y: 0, autoAlpha: 1, duration: 1.1, ease: 'expo.out' }, '-=0.95');
+    }, root);
+    const move = (e: PointerEvent) => {
+      const x = e.clientX / innerWidth - 0.5;
+      const y = e.clientY / innerHeight - 0.5;
+      gsap.to('.ph-prop', { x: (i) => x * (26 + i * 16), y: (i) => y * (18 + i * 10), duration: 1.3, ease: 'power3' });
+      gsap.to('.ph-mascots', { x: x * -30, duration: 1.3, ease: 'power3' });
+    };
+    window.addEventListener('pointermove', move);
+    return () => { window.removeEventListener('pointermove', move); ctx.revert(); };
+  }, [ready]);
 
   useEffect(() => {
     logRef.current?.scrollTo({ top: logRef.current.scrollHeight, behavior: 'smooth' });
@@ -94,7 +122,10 @@ export default function Planner() {
         review: (r) => setReviews((rs) => [...rs, r]),
       }, { engine: engine === 'gemini' && (hasKey || !!keyDraft.trim()) ? 'gemini' : 'offline', signal: abort.current.signal });
       setResult(res);
-      setTimeout(() => scrollToId('results'), 700);
+      const btn = document.querySelector('.stage-head');
+      const r = btn?.getBoundingClientRect();
+      confetti(r ? { x: r.left + r.width / 2, y: r.top + 40 } : undefined);
+      setTimeout(() => scrollToId('results'), 1100);
     } catch (e) {
       if ((e as Error).name === 'AbortError') return;
       setPhase('error');
@@ -106,18 +137,39 @@ export default function Planner() {
   const perGuest = input.guests > 0 ? input.budget / input.guests : 0;
 
   return (
-    <section className="plan" id="plan" ref={root}>
-      <div className="plan-head">
-        <p className="eyebrow">The planner</p>
-        <h2 className="display">Hand the trio <em>your</em> event.</h2>
+    <div className="plan-page" ref={root}>
+    <section className="plan-hero">
+      <div className="ph-sky" style={IMG['hero-sky'] ? { backgroundImage: `url(${IMG['hero-sky']})` } : undefined} />
+      <div className="beams" aria-hidden><i /><i /><i /></div>
+      <div className="ph-prop pp1"><Prop id="prop-gift" /></div>
+      <div className="ph-prop pp2"><Prop id="prop-calendar" /></div>
+      <div className="ph-prop pp3"><Prop id="prop-balloon" /></div>
+      <div className="ph-prop pp4"><Prop id="prop-coins" /></div>
+      <div className="ph-copy">
+        <p className="eyebrow ph-eyebrow"><span className="pulse" /> Backstage · the planner</p>
+        <h1 className="display ph-title" aria-label="Hand the trio your event.">
+          {['Hand', 'the', 'trio', 'your', 'event.'].map((w, i) => (
+            <span key={i} className={`tw ${w === 'your' ? 'tw-em' : ''}`}><span>{w === 'your' ? <em>your</em> : w}</span></span>
+          ))}
+        </h1>
+        <p className="ph-sub">Fill in the ticket. <b className="t-amber">Mastermind</b> plans, <b className="t-mint">Workhorse</b> builds, <b className="t-coral">Devil's Advocate</b> tries to break it — live, right next to the form.</p>
         <div className="presets">
           <span>Try:</span>
           {PRESETS.map((p) => (
-            <button key={p.label} className="chip" onClick={() => setInput((cur) => ({ ...cur, ...p.input, date: p.input.date ?? addDays(todayIso(), 21) }))}>{p.label}</button>
+            <button key={p.label} className="chip" onClick={() => { setInput((cur) => ({ ...cur, ...p.input, date: p.input.date ?? addDays(todayIso(), 21) })); scrollToId('plan'); }}>{p.label}</button>
           ))}
         </div>
       </div>
+      {IMG['hero-venue'] && <img className="ph-venue" src={IMG['hero-venue']} alt="" />}
+      <div className="ph-mascots">
+        {(['workhorse', 'mastermind', 'advocate'] as const).map((a) => (
+          <div key={a} className={`ph-mascot pm-${a}`}><Mascot id={a} /></div>
+        ))}
+      </div>
+      <button className="ph-down" onClick={() => scrollToId('plan')} aria-label="Scroll to the form">↓</button>
+    </section>
 
+    <section className="plan" id="plan">
       <div className="plan-grid">
         {/* ---------------- Ticket form ---------------- */}
         <form className="ticket" onSubmit={(e) => { e.preventDefault(); start(); }}>
@@ -277,6 +329,13 @@ export default function Planner() {
       </div>
 
       {result && <Results result={result} />}
+      {result && (
+        <div className="plan-again">
+          <button className="btn-ghost" onClick={() => scrollToId('plan')}>↑ Tweak the brief and run again</button>
+          <button className="btn-ghost" onClick={() => go('home', 'agents')}>Meet the agents properly →</button>
+        </div>
+      )}
     </section>
+    </div>
   );
 }
