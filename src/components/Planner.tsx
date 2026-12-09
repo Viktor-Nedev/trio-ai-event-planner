@@ -178,7 +178,7 @@ export default function Planner() {
           <p className="per-guest">≈ <b>{money(perGuest, input.currency)}</b> per guest</p>
 
           <div className="row">
-            <div className="field">
+            <div className="field shrink">
               <span className="field-label">Setting</span>
               <div className="seg">
                 {(['indoor', 'outdoor'] as const).map((s) => (

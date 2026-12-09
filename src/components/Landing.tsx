@@ -178,7 +178,7 @@ export function Hero({ ready }: { ready: boolean }) {
 
       <div className="hero-copy">
         <div className="hero-badge"><span className="pulse" /> 3 AI agents · 1 checked plan</div>
-        <h1 className="hero-title">
+        <h1 className="hero-title" aria-label="Plan it. Build it. Break it.">
           {words.map(([w, c], i) => (
             <span className={`w w-${c} ${i % 2 === 1 ? 'w-it' : ''}`} key={i}>
               <span>{w}</span>

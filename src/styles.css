@@ -233,6 +233,7 @@ html.has-cursor .cursor-dot, html.has-cursor .cursor-ring { display: block; }
 .row { display: flex; gap: 12px; flex-wrap: wrap; }
 .row > * { flex: 1 1 110px; }
 .row > .grow { flex: 2 1 160px; }
+.row > .shrink { flex: 0 0 auto; }
 .field { display: flex; flex-direction: column; min-width: 0; }
 .field input:not([type='range']), .field select, .field textarea, .key-input {
   width: 100%; background: #fff8ee; border: 2px solid rgba(20, 11, 38, 0.12); border-radius: 14px; padding: 12px 14px; font-size: 16px; font-weight: 600; color: var(--night); transition: border-color 0.3s, box-shadow 0.3s; outline: none;

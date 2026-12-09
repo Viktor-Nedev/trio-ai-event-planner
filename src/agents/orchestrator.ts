@@ -59,13 +59,20 @@ export async function runTrio(input: EventInput, hooks: RunHooks, opts: { engine
     budget: () => ({ budget: localBudget(input) }),
     checklist: () => ({ checklist: localChecklist(input) }),
   };
-  for (const step of brief.steps) {
+  const doStep = async (step: Brief['steps'][number]) => {
     hooks.phase('workhorse', step.id);
     log('workhorse', `On it: ${step.title.toLowerCase()}…`);
     const out = await ai<Partial<Plan>>(WORKHORSE_SYSTEM, workhorseUser(input, brief, step.area, plan), AREA_SCHEMA[step.area], localFor[step.area], 'workhorse');
-    Object.assign(plan, normalise({ ...plan, ...out }));
+    plan[step.area] = normalise({ ...plan, ...out })[step.area] as never;
     hooks.stepDone(step.id);
     log('workhorse', describe(step.area, plan, input), 'good');
+  };
+  if (live) {
+    // The three deliverables are independent, so Workhorse builds them in parallel.
+    log('workhorse', 'Three independent steps — working on all of them in parallel.');
+    await Promise.all(brief.steps.map(doStep));
+  } else {
+    for (const step of brief.steps) await doStep(step);
   }
 
   // ---------------- 3. Devil's Advocate loop ----------------
@@ -92,30 +99,44 @@ export async function runTrio(input: EventInput, hooks: RunHooks, opts: { engine
       break;
     }
     for (const i of mustFix.slice(0, 6)) log('advocate', `✗ [${i.area}] ${i.message}`, 'bad');
-    if (round === MAX_ROUNDS) {
-      log('advocate', 'Out of review rounds. Applying deterministic repairs to every remaining rule failure.', 'bad');
-      current = normalise(localRevise(input, current, mustFix));
-      const final = ruleCheck(input, current);
-      const r: Review = { round: round + 1, verdict: 'approved', score: scoreOf(final), issues: final };
-      reviews.push(r);
-      hooks.review(r);
-      break;
-    }
     const areas = AREAS.filter((a) => mustFix.some((i) => i.area === a));
     log('advocate', `Sending ${areas.join(' + ')} back to Workhorse.`, 'handoff');
     hooks.phase('revise', String(round));
-    for (const area of areas) {
-      const its = mustFix.filter((i) => i.area === area);
-      log('workhorse', `Fixing ${its.length} ${area} issue${its.length > 1 ? 's' : ''}…`);
-      const fixed = await ai<Partial<Plan>>(
-        WORKHORSE_SYSTEM,
-        workhorseFixUser(input, brief, area, current, its),
-        AREA_SCHEMA[area],
-        () => ({ [area]: localRevise(input, current, its)[area] }),
-        'workhorse',
-      );
-      current = normalise({ ...current, ...fixed });
+    const base = current;
+    const fixes = await Promise.all(
+      areas.map(async (area) => {
+        const its = mustFix.filter((i) => i.area === area);
+        log('workhorse', `Fixing ${its.length} ${area} issue${its.length > 1 ? 's' : ''}…`);
+        const fixed = await ai<Partial<Plan>>(
+          WORKHORSE_SYSTEM,
+          workhorseFixUser(input, brief, area, base, its),
+          AREA_SCHEMA[area],
+          () => ({ [area]: localRevise(input, base, its)[area] }),
+          'workhorse',
+        );
+        return [area, normalise({ ...base, ...fixed })[area]] as const;
+      }),
+    );
+    current = { ...base };
+    for (const [area, value] of fixes) {
+      (current as Record<Area, unknown>)[area] = value;
       log('workhorse', `${cap(area)} revised. ${describe(area, current, input)}`, 'good');
+    }
+
+    if (round === MAX_ROUNDS) {
+      // Final gate: no more debate, the code checks decide. Anything still broken is repaired deterministically.
+      hooks.phase('advocate', 'final');
+      log('advocate', 'Last round is over — locking the plan with the hard checks only.');
+      let final = ruleCheck(input, current);
+      if (blocking(final).length) {
+        log('advocate', `${blocking(final).length} rule failure(s) left. Applying deterministic repairs.`, 'bad');
+        current = normalise(localRevise(input, current, blocking(final)));
+        final = ruleCheck(input, current);
+      }
+      const r: Review = { round: round + 1, verdict: 'approved', score: scoreOf(final), issues: final };
+      reviews.push(r);
+      hooks.review(r);
+      log('advocate', `Final gate passed. Approved — readiness ${r.score}/100.`, 'good');
     }
   }
 

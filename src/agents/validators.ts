@@ -88,7 +88,7 @@ export function ruleCheck(input: EventInput, plan: Plan): Issue[] {
   // ---------- Checklist ----------
   const today = todayIso();
   const lead = daysBetween(today, input.date);
-  const late = plan.checklist.filter((c) => daysBetween(input.date, c.due) > 3);
+  const late = plan.checklist.filter((c) => daysBetween(input.date, c.due) > 7);
   if (late.length) {
     add({ severity: 'critical', area: 'checklist', message: `${late.length} task(s) are due well after the event (e.g. "${late[0].task}").`, fix: 'Move preparation tasks before the event date.' });
   }

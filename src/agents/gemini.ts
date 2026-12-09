@@ -1,6 +1,6 @@
 const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models';
 export const DEFAULT_MODEL = 'gemini-3.5-flash';
-export const FALLBACK_MODELS = ['gemini-flash-latest', 'gemini-2.5-flash'];
+export const FALLBACK_MODELS = ['gemini-2.5-flash', 'gemini-flash-latest'];
 
 const KEY_STORE = 'trio.gemini.key';
 const BUILD_KEY = (import.meta.env.VITE_GEMINI_API_KEY as string | undefined) || '';
@@ -36,9 +36,13 @@ export async function callJSON<T>(opts: { system: string; user: string; schema: 
   let lastErr: unknown;
   for (const model of models) {
     try {
+      // Low thinking keeps each agent turn to a few seconds; 2.x models take a token budget instead of a level.
+      const thinkingConfig = model.startsWith('gemini-2') ? { thinkingBudget: 512 } : { thinkingLevel: 'low' };
+      const timeout = AbortSignal.timeout(28000);
+      const signal = opts.signal && 'any' in AbortSignal ? AbortSignal.any([opts.signal, timeout]) : timeout;
       const res = await fetch(`${ENDPOINT}/${model}:generateContent`, {
         method: 'POST',
-        signal: opts.signal,
+        signal,
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: opts.system }] },
@@ -47,6 +51,9 @@ export async function callJSON<T>(opts: { system: string; user: string; schema: 
             temperature: opts.temperature ?? 0.4,
             responseMimeType: 'application/json',
             responseSchema: opts.schema,
+            thinkingConfig,
+            // Bounds the rare schema-mode runaway where a model keeps emitting tokens until the cap.
+            maxOutputTokens: 8192,
           },
         }),
       });
@@ -62,7 +69,7 @@ export async function callJSON<T>(opts: { system: string; user: string; schema: 
       return { data: JSON.parse(stripFences(text)) as T, model };
     } catch (e) {
       if (e instanceof GeminiError && (e.status === 401 || e.status === 403)) throw e;
-      if ((e as Error).name === 'AbortError') throw e;
+      if ((e as Error).name === 'AbortError' && opts.signal?.aborted) throw e;
       lastErr = e;
     }
   }
