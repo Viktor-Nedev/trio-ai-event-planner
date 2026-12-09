@@ -164,13 +164,7 @@ export function Hero({ ready }: { ready: boolean }) {
       gsap.set(['.hero-sub', '.hero-ctas', '.hero-badge'], { autoAlpha: 0, y: 24 });
       gsap.set('.hero-mascot', { yPercent: 70, autoAlpha: 0 });
 
-      const st = { trigger: root.current, start: 'top top', end: 'bottom top', scrub: true };
-      gsap.to('.layer-sky', { yPercent: 18, ease: 'none', scrollTrigger: st });
-      gsap.to('.layer-sun', { yPercent: 60, scale: 1.3, ease: 'none', scrollTrigger: st });
-      gsap.to('.layer-far', { yPercent: 10, ease: 'none', scrollTrigger: st });
-      gsap.to('.layer-mid', { yPercent: 6, ease: 'none', scrollTrigger: st });
-      gsap.to('.hero-copy', { yPercent: 40, autoAlpha: 0, ease: 'none', scrollTrigger: { ...st, end: '70% top' } });
-      gsap.to('.hero-mascots', { yPercent: -12, ease: 'none', scrollTrigger: st });
+      // The header stays still once it has appeared: no scroll or mouse parallax.
     }, root);
     return () => ctx.revert();
   }, []);
@@ -195,22 +189,7 @@ export function Hero({ ready }: { ready: boolean }) {
       };
     }, root);
 
-    // Mouse parallax for depth.
-    const move = (e: PointerEvent) => {
-      const x = e.clientX / window.innerWidth - 0.5;
-      const y = e.clientY / window.innerHeight - 0.5;
-      gsap.to('.layer-far', { x: x * -14, duration: 1.2, ease: 'power3' });
-      gsap.to('.layer-mid', { x: x * -28, duration: 1.2, ease: 'power3' });
-      gsap.to('.layer-near', { x: x * -44, duration: 1.2, ease: 'power3' });
-      gsap.to('.hero-mascots', { x: x * -40, y: y * -8, duration: 1.2, ease: 'power3' });
-      gsap.to('.hero-mascot', { rotate: (i) => (x - [-0.42, 0.3, 0.42][i]) * 10, transformOrigin: '50% 100%', duration: 1.2, ease: 'power3' });
-      gsap.to('.float-prop', { x: (i) => x * (30 + i * 18), y: (i) => y * (20 + i * 10), duration: 1.4, ease: 'power3' });
-    };
-    window.addEventListener('pointermove', move);
-    return () => {
-      window.removeEventListener('pointermove', move);
-      ctx.revert();
-    };
+    return () => ctx.revert();
   }, [ready]);
 
   const words: [string, string][] = [['Plan', 'amber'], ['it.', 'amber'], ['Build', 'mint'], ['it.', 'mint'], ['Break', 'coral'], ['it.', 'coral']];
@@ -258,7 +237,7 @@ export function Hero({ ready }: { ready: boolean }) {
         </svg>
       )}
       {IMG['hero-venue'] ? (
-        <img className="layer layer-mid venue-img" src={IMG['hero-venue']} alt="" />
+        <img className="venue-flow" src={IMG['hero-venue']} alt="" />
       ) : (
         <svg className="layer layer-mid" viewBox="0 0 1600 600" preserveAspectRatio="xMidYMax slice" aria-hidden>
           <path d="M0 470 C300 418 500 444 800 412 C1100 380 1300 432 1600 402 V600 H0Z" fill="var(--hill-mid)" />
@@ -315,7 +294,6 @@ export function Hero({ ready }: { ready: boolean }) {
           </div>
         ))}
       </div>
-      <div className="hero-scroll">scroll<span /></div>
     </section>
   );
 }

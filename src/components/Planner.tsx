@@ -60,8 +60,6 @@ export default function Planner({ ready }: { ready: boolean }) {
       gsap.set('.ph-mascot', { yPercent: 80, autoAlpha: 0 });
       gsap.set('.ph-prop', { scale: 0, autoAlpha: 0 });
       gsap.set(['.ticket', '.stage'], { y: 140, autoAlpha: 0 });
-      gsap.to('.ph-venue', { yPercent: 18, ease: 'none', scrollTrigger: { trigger: '.plan-hero', start: 'top top', end: 'bottom top', scrub: true } });
-      gsap.to('.ph-copy', { yPercent: 30, autoAlpha: 0.2, ease: 'none', scrollTrigger: { trigger: '.plan-hero', start: 'top top', end: 'bottom top', scrub: true } });
     }, root);
     return () => ctx.revert();
   }, []);
@@ -79,14 +77,7 @@ export default function Planner({ ready }: { ready: boolean }) {
         .to('.ticket', { y: 0, autoAlpha: 1, duration: 1.1, ease: 'expo.out' }, '-=0.9')
         .to('.stage', { y: 0, autoAlpha: 1, duration: 1.1, ease: 'expo.out' }, '-=0.95');
     }, root);
-    const move = (e: PointerEvent) => {
-      const x = e.clientX / innerWidth - 0.5;
-      const y = e.clientY / innerHeight - 0.5;
-      gsap.to('.ph-prop', { x: (i) => x * (26 + i * 16), y: (i) => y * (18 + i * 10), duration: 1.3, ease: 'power3' });
-      gsap.to('.ph-mascots', { x: x * -30, duration: 1.3, ease: 'power3' });
-    };
-    window.addEventListener('pointermove', move);
-    return () => { window.removeEventListener('pointermove', move); ctx.revert(); };
+    return () => ctx.revert();
   }, [ready]);
 
   useEffect(() => {
