@@ -43,6 +43,7 @@ export function Preloader({ onDone }: { onDone: () => void }) {
 export function Cursor() {
   const dot = useRef<HTMLDivElement>(null);
   const ring = useRef<HTMLDivElement>(null);
+  const label = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     if (window.matchMedia('(pointer: coarse)').matches) return;
     document.documentElement.classList.add('has-cursor');
@@ -53,7 +54,10 @@ export function Cursor() {
     const move = (e: PointerEvent) => {
       xd(e.clientX); yd(e.clientY); xr(e.clientX); yr(e.clientY);
       const t = e.target as HTMLElement;
+      const labelled = t.closest<HTMLElement>('[data-cursor]');
       ring.current?.classList.toggle('hover', !!t.closest('a,button,input,select,textarea,label,[data-hover]'));
+      ring.current?.classList.toggle('label', !!labelled);
+      if (labelled && label.current) label.current.textContent = labelled.dataset.cursor ?? '';
     };
     window.addEventListener('pointermove', move);
     return () => window.removeEventListener('pointermove', move);
@@ -61,7 +65,7 @@ export function Cursor() {
   return (
     <>
       <div className="cursor-dot" ref={dot} />
-      <div className="cursor-ring" ref={ring} />
+      <div className="cursor-ring" ref={ring}><span ref={label} /></div>
     </>
   );
 }
@@ -133,8 +137,26 @@ const bulbs = (x1: number, x2: number, y: number, sag: number, n: number) =>
     return { x: x1 + (x2 - x1) * t, y: y + 4 * sag * t * (1 - t), d: (i % 5) * 0.4 };
   });
 
+const LINES: Record<'mastermind' | 'workhorse' | 'advocate', string[]> = {
+  workhorse: ["I'll build it!", 'Schedule? Done.', 'Budget adds up. To the rupee.', 'Give me the next step!', 'Hard hat on. Let’s go.'],
+  mastermind: ["I'll plan it.", 'Assumptions first.', 'Three priorities. No more.', 'Step S1 goes to Workhorse.', '₹375 a head? Doable.'],
+  advocate: ['…and I’ll break it.', 'That budget is 112 %.', 'Two talks at 11:00? No.', 'Rain plan. Where is it?', 'Found one. Sending it back.'],
+};
+
 export function Hero({ ready }: { ready: boolean }) {
   const root = useRef<HTMLElement>(null);
+  const turn = useRef({ workhorse: 0, mastermind: 0, advocate: 0 });
+  const poke = (el: HTMLElement, id: keyof typeof LINES) => {
+    const i = (turn.current[id] = (turn.current[id] + 1) % LINES[id].length);
+    const bubble = el.querySelector('.bubble');
+    if (bubble) bubble.textContent = LINES[id][i];
+    el.classList.remove('talking');
+    void el.offsetWidth;
+    el.classList.add('talking');
+    gsap.fromTo(el.querySelector('img, svg'), { scaleY: 0.86, scaleX: 1.1, transformOrigin: '50% 100%' }, { scaleY: 1, scaleX: 1, duration: 0.7, ease: 'elastic.out(1.2,0.35)' });
+    clearTimeout((el as HTMLElement & { _t?: number })._t);
+    (el as HTMLElement & { _t?: number })._t = window.setTimeout(() => el.classList.remove('talking'), 2400);
+  };
 
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
@@ -180,7 +202,8 @@ export function Hero({ ready }: { ready: boolean }) {
       gsap.to('.layer-far', { x: x * -14, duration: 1.2, ease: 'power3' });
       gsap.to('.layer-mid', { x: x * -28, duration: 1.2, ease: 'power3' });
       gsap.to('.layer-near', { x: x * -44, duration: 1.2, ease: 'power3' });
-      gsap.to('.hero-mascots', { x: x * -60, y: y * -10, duration: 1.2, ease: 'power3' });
+      gsap.to('.hero-mascots', { x: x * -40, y: y * -8, duration: 1.2, ease: 'power3' });
+      gsap.to('.hero-mascot', { rotate: (i) => (x - [-0.42, 0.3, 0.42][i]) * 10, transformOrigin: '50% 100%', duration: 1.2, ease: 'power3' });
       gsap.to('.float-prop', { x: (i) => x * (30 + i * 18), y: (i) => y * (20 + i * 10), duration: 1.4, ease: 'power3' });
     };
     window.addEventListener('pointermove', move);
@@ -285,9 +308,12 @@ export function Hero({ ready }: { ready: boolean }) {
 
       )}
       <div className="hero-mascots">
-        <div className="hero-mascot hm-workhorse" data-hover><span className="bubble b-mint">I'll build it!</span><Mascot id="workhorse" /></div>
-        <div className="hero-mascot hm-mastermind" data-hover><span className="bubble b-amber">I'll plan it.</span><Mascot id="mastermind" /></div>
-        <div className="hero-mascot hm-advocate" data-hover><span className="bubble b-coral">…and I'll break it.</span><Mascot id="advocate" /></div>
+        {(['workhorse', 'mastermind', 'advocate'] as const).map((id) => (
+          <div key={id} className={`hero-mascot hm-${id}`} data-hover data-cursor="poke" onClick={(e) => poke(e.currentTarget, id)}>
+            <span className={`bubble b-${id === 'workhorse' ? 'mint' : id === 'mastermind' ? 'amber' : 'coral'}`}>{LINES[id][0]}</span>
+            <Mascot id={id} />
+          </div>
+        ))}
       </div>
       <div className="hero-scroll">scroll<span /></div>
     </section>
@@ -454,10 +480,10 @@ export function LoopSection() {
             </linearGradient>
           </defs>
         </svg>
-        <div className="loop-node ln1"><b>1</b><span>Brief</span><small>Mastermind states assumptions & assigns 3 steps</small></div>
-        <div className="loop-node ln2"><b>2</b><span>Build</span><small>Workhorse delivers schedule, budget, checklist</small></div>
-        <div className="loop-node ln3"><b>3</b><span>Break</span><small>Devil's Advocate: 22 code checks + AI review</small></div>
-        <div className="loop-node ln4"><b>↺</b><span>Send back</span><small>Only the broken parts return — up to 3 rounds</small></div>
+        <div className="loop-node ln1"><i className="ln-face"><Mascot id="mastermind" /></i><b>1</b><span>Brief</span><small>Mastermind states assumptions & assigns 3 steps</small></div>
+        <div className="loop-node ln2"><i className="ln-face"><Mascot id="workhorse" /></i><b>2</b><span>Build</span><small>Workhorse delivers schedule, budget, checklist</small></div>
+        <div className="loop-node ln3"><i className="ln-face"><Mascot id="advocate" /></i><b>3</b><span>Break</span><small>Devil's Advocate: 22 code checks + AI review</small></div>
+        <div className="loop-node ln4"><i className="ln-face"><Prop id="prop-calendar" /></i><b>↺</b><span>Send back</span><small>Only the broken parts return — up to 3 rounds</small></div>
       </div>
       <div className="stats">
         <div className="stat"><b data-to="3">0</b><span>agents with opposite jobs</span></div>

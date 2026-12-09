@@ -5,6 +5,7 @@ import Lenis from 'lenis';
 import { Cursor, Footer, Hero, LoopSection, Marquee, Nav, Preloader, ScrollProgress, Showtime, TrioSection } from './components/Landing';
 import PlanPage from './components/Planner';
 import Curtain, { type CurtainHandle } from './components/Curtain';
+import { scramble } from './components/fx';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -91,6 +92,17 @@ export default function App() {
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, [navigate]);
+
+  // Eyebrow labels decode themselves as they scroll into view.
+  useEffect(() => {
+    if (!revealed || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const id = setTimeout(() => {
+      document.querySelectorAll<HTMLElement>('main .eyebrow:not(.ap-anim)').forEach((el) =>
+        ScrollTrigger.create({ trigger: el, start: 'top 92%', once: true, onEnter: () => scramble(el) }),
+      );
+    }, 400);
+    return () => clearTimeout(id);
+  }, [route, revealed]);
 
   useEffect(() => {
     document.title = route === 'plan' ? 'Plan an event — TRIO' : 'TRIO — the AI event planner with three agents';

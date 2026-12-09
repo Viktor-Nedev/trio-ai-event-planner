@@ -28,3 +28,22 @@ export function useTilt<T extends HTMLElement>(max = 10) {
   }, [max]);
   return ref;
 }
+
+const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*+=/';
+
+/** Decode-style text reveal on the last text node of an element. */
+export function scramble(el: HTMLElement, duration = 0.9) {
+  const node = [...el.childNodes].reverse().find((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim());
+  if (!node || el.dataset.scrambled) return;
+  el.dataset.scrambled = '1';
+  const final = node.textContent ?? '';
+  const o = { p: 0 };
+  gsap.to(o, {
+    p: 1, duration, ease: 'power1.inOut',
+    onUpdate: () => {
+      const n = Math.floor(final.length * o.p);
+      node.textContent = final.slice(0, n) + final.slice(n).replace(/[^\s·×]/g, () => GLYPHS[(Math.random() * GLYPHS.length) | 0]);
+    },
+    onComplete: () => { node.textContent = final; },
+  });
+}

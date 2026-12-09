@@ -19,6 +19,10 @@ export default function Results({ result }: { result: RunResult }) {
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
       gsap.from('.res-card', { y: 80, autoAlpha: 0, stagger: 0.12, duration: 1, ease: 'expo.out' });
+      gsap.timeline({ delay: 1.1 })
+        .from('.stamp', { scale: 3.2, rotate: -40, autoAlpha: 0, duration: 0.45, ease: 'power4.in' })
+        .to('.res-summary', { x: 6, duration: 0.05, repeat: 5, yoyo: true, ease: 'none' })
+        .set('.res-summary', { x: 0 });
       gsap.from('.slot', { x: -40, autoAlpha: 0, stagger: 0.05, delay: 0.3 });
       gsap.from('.donut-seg', { strokeDasharray: '0 1000', stagger: 0.08, duration: 1.2, delay: 0.4, ease: 'power3.out' });
       gsap.from('.bar i', { scaleX: 0, transformOrigin: 'left', stagger: 0.05, duration: 1, delay: 0.4, ease: 'power3.out' });
@@ -79,6 +83,7 @@ export default function Results({ result }: { result: RunResult }) {
     <div className="results" id="results" ref={root}>
       {/* ---------------- Summary ---------------- */}
       <div className="res-card res-summary">
+        {final?.verdict === 'approved' && <div className="stamp" aria-label="Approved"><span>Approved</span><small>signed, Devil's Advocate</small></div>}
         <div className="score">
           <svg viewBox="0 0 120 120">
             <circle cx="60" cy="60" r="52" className="score-track" />
