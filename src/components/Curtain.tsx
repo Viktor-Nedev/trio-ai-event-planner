@@ -1,7 +1,7 @@
 import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { IMG, Mascot } from './Art';
-import type { Route } from '../App';
+import type { Route } from '../lib/router';
 
 export interface CurtainHandle {
   play: (to: Route, cb: { covered: () => void; settle: () => void; opening: () => void; done: () => void }) => void;

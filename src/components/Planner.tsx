@@ -6,9 +6,9 @@ import { KB } from '../agents/knowledge';
 import { runTrio } from '../agents/orchestrator';
 import { getKey, hasBuildKey, hasOwnKey, setKey } from '../agents/gemini';
 import { IMG, Mascot, Prop } from './Art';
-import { Magnetic } from './Landing';
+import { Magnetic } from './layout/Magnetic';
 import Results from './Results';
-import { go, scrollToId } from '../App';
+import { go, scrollToId } from '../lib/router';
 import { confetti } from '../lib/confetti';
 
 const TYPES: EventType[] = ['fest', 'workshop', 'birthday', 'wedding', 'conference', 'meetup'];

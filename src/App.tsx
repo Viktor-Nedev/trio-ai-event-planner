@@ -2,31 +2,22 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { Cursor, Footer, Hero, LoopSection, Marquee, Nav, Preloader, ScrollProgress, Showtime, TrioSection } from './components/Landing';
+import { Preloader } from './components/layout/Preloader';
+import { Cursor } from './components/layout/Cursor';
+import { ScrollProgress } from './components/layout/ScrollProgress';
+import { Nav } from './components/layout/Nav';
+import { Footer } from './components/layout/Footer';
+import { Hero } from './components/landing/Hero';
+import { Marquee } from './components/landing/Marquee';
+import { TrioSection } from './components/landing/TrioSection';
+import { LoopSection } from './components/landing/LoopSection';
+import { Showtime } from './components/landing/Showtime';
 import PlanPage from './components/Planner';
 import Curtain, { type CurtainHandle } from './components/Curtain';
 import { scramble } from './components/fx';
+import { lenisRef, parseRoute, router, scrollToId, scrollTop, type Route } from './lib/router';
 
 gsap.registerPlugin(ScrollTrigger);
-
-export type Route = 'home' | 'plan';
-const parseRoute = (): Route => (location.hash.startsWith('#/plan') ? 'plan' : 'home');
-
-export const lenisRef: { current: Lenis | null } = { current: null };
-export const scrollToId = (id: string, immediate = false) => {
-  const el = document.getElementById(id);
-  if (!el) return;
-  if (lenisRef.current) lenisRef.current.scrollTo(el, { offset: -20, duration: 1.6, immediate });
-  else el.scrollIntoView({ behavior: immediate ? 'auto' : 'smooth' });
-};
-const scrollTop = () => {
-  if (lenisRef.current) lenisRef.current.scrollTo(0, { immediate: true, force: true });
-  window.scrollTo(0, 0);
-};
-
-/** Page navigation with the curtain transition. Set by <App/>; safe to call from anywhere. */
-export const router: { go: (to: Route, anchor?: string) => void; route: Route } = { go: () => {}, route: parseRoute() };
-export const go = (to: Route, anchor?: string) => router.go(to, anchor);
 
 export default function App() {
   const [loaded, setLoaded] = useState(false);
