@@ -115,9 +115,10 @@ export default function App() {
       <Cursor />
       <ScrollProgress />
       <div className="grain" aria-hidden />
+      <a className="skip-link" href="#content" onClick={(e) => { e.preventDefault(); document.getElementById('content')?.focus(); }}>Skip to content</a>
       <Nav route={route} />
       {route === 'home' ? (
-        <main key="home">
+        <main key="home" id="content" tabIndex={-1}>
           <Hero ready={revealed} />
           <Marquee />
           <TrioSection />
@@ -125,7 +126,7 @@ export default function App() {
           <Showtime />
         </main>
       ) : (
-        <main key="plan">
+        <main key="plan" id="content" tabIndex={-1}>
           <PlanPage ready={revealed} />
         </main>
       )}

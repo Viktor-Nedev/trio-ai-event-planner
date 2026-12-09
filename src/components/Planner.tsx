@@ -228,9 +228,9 @@ export default function Planner({ ready }: { ready: boolean }) {
           <div className="row">
             <div className="field shrink">
               <span className="field-label">Setting</span>
-              <div className="seg">
+              <div className="seg" role="group" aria-label="Setting">
                 {(['indoor', 'outdoor'] as const).map((s) => (
-                  <button type="button" key={s} className={input.setting === s ? 'on' : ''} onClick={() => set('setting', s)}>{s}</button>
+                  <button type="button" key={s} className={input.setting === s ? 'on' : ''} onClick={() => set('setting', s)} aria-pressed={input.setting === s}>{s}</button>
                 ))}
               </div>
             </div>
@@ -247,9 +247,9 @@ export default function Planner({ ready }: { ready: boolean }) {
 
           <div className="engine">
             <span className="field-label">Brain</span>
-            <div className="seg">
-              <button type="button" className={engine === 'gemini' ? 'on' : ''} onClick={() => setEngine('gemini')}>Gemini live</button>
-              <button type="button" className={engine === 'offline' ? 'on' : ''} onClick={() => setEngine('offline')}>Offline playbook</button>
+            <div className="seg" role="group" aria-label="Planning engine">
+              <button type="button" className={engine === 'gemini' ? 'on' : ''} onClick={() => setEngine('gemini')} aria-pressed={engine === 'gemini'}>Gemini live</button>
+              <button type="button" className={engine === 'offline' ? 'on' : ''} onClick={() => setEngine('offline')} aria-pressed={engine === 'offline'}>Offline playbook</button>
             </div>
             {engine === 'gemini' && (
               <div className="key-box">
@@ -263,7 +263,7 @@ export default function Planner({ ready }: { ready: boolean }) {
                   </p>
                 ) : null}
                 {!ownKey && (showKey || !hasBuildKey()) && (
-                  <input className="key-input" type="password" placeholder="Paste a Gemini API key. It stays in your browser." value={keyDraft} onChange={(e) => setKeyDraft(e.target.value)} autoComplete="off" />
+                  <input className="key-input" type="password" aria-label="Your Gemini API key" placeholder="Paste a Gemini API key. It stays in your browser." value={keyDraft} onChange={(e) => setKeyDraft(e.target.value)} autoComplete="off" />
                 )}
               </div>
             )}
@@ -307,7 +307,7 @@ export default function Planner({ ready }: { ready: boolean }) {
             </div>
           )}
 
-          <div className="log" ref={logRef} data-lenis-prevent>
+          <div className="log" ref={logRef} data-lenis-prevent role="log" aria-live="polite" aria-label="Agent conversation">
             {log.length === 0 && (
               <div className="log-empty">
                 <p>The three agents will talk here while they plan.</p>

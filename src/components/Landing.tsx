@@ -288,7 +288,17 @@ export function Hero({ ready }: { ready: boolean }) {
       )}
       <div className="hero-mascots">
         {(['workhorse', 'mastermind', 'advocate'] as const).map((id) => (
-          <div key={id} className={`hero-mascot hm-${id}`} data-hover data-cursor="poke" onClick={(e) => poke(e.currentTarget, id)}>
+          <div
+            key={id}
+            className={`hero-mascot hm-${id}`}
+            data-hover
+            data-cursor="poke"
+            role="button"
+            tabIndex={0}
+            aria-label={`Poke ${id === 'advocate' ? "Devil's Advocate" : id === 'mastermind' ? 'Mastermind' : 'Workhorse'}`}
+            onClick={(e) => poke(e.currentTarget, id)}
+            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); poke(e.currentTarget, id); } }}
+          >
             <span className={`bubble b-${id === 'workhorse' ? 'mint' : id === 'mastermind' ? 'amber' : 'coral'}`}>{LINES[id][0]}</span>
             <Mascot id={id} />
           </div>
