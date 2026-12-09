@@ -18,6 +18,10 @@ Built solo for **PromptWars × Syntax Squad** (Hack2skill, 9 Dec 2026) — probl
 
 ---
 
+## Chosen vertical
+
+**The Agent Trio (AI Event Planner)** — a smart, dynamic assistant persona made of three agents: a strategist that plans, a builder that executes and a critic that checks and sends work back. The user gives the event type, date, budget and guest count; the trio returns a schedule, a budget split and a checklist.
+
 ## The problem
 
 Organising a college fest, workshop or birthday means juggling a schedule, a limited budget and dozens of small tasks. Mistakes — overspending, clashing timings, forgotten items — show up too late. A single AI can draft a plan fast, but it rarely catches its own mistakes (ask one for a budget split and it will often sum to 104 %).
@@ -90,6 +94,15 @@ CONSTRAINTS  If the plan is genuinely ready, return an empty array. Do not inven
 
 Prompts used to build the project (with an AI coding assistant) are in [`prompts/BUILD_PROMPTS.md`](prompts/BUILD_PROMPTS.md); the prompts used to generate the artwork are in [`prompts/IMAGE_PROMPTS.md`](prompts/IMAGE_PROMPTS.md).
 
+## Assumptions
+
+- Budgets are in one currency per event (INR by default, USD/EUR/GBP selectable); amounts are planning estimates, not quotes.
+- About 10 % of invited guests do not show up; food is still planned for 95 % of the guest count as a safety margin.
+- Tasks need lead time: nothing is scheduled in the past, and with less than 14 days to go the checklist is compressed.
+- Outdoor events need a weather backup; events over ~3 hours need a food or break slot; every plan keeps a 5–10 % contingency line.
+- Six event types (college fest, workshop, birthday party, wedding, conference, meetup) cover the common cases, each with its own playbook of run-of-show blocks, budget splits and essential tasks.
+- The plan runs entirely in the browser: no account, no backend, nothing stored except an optional own API key in localStorage.
+
 ## How it's built
 
 - **React + TypeScript + Vite**, deployed as a static site on **GitHub Pages** — no backend.
@@ -119,7 +132,9 @@ npm test           # unit tests for the agent loop
 npm run build      # production build in dist/
 ```
 
-**Gemini key:** in the app, *Brain → Gemini live → Use my own key* stores your key only in your browser's localStorage and takes priority over the demo key. For local development put `VITE_GEMINI_API_KEY=...` in `.env.local`. No key is committed to this repository: `scripts/deploy.sh` moves `.env.local` aside while building and only embeds the demo key from the gitignored `.env.production.local`. Without any key, choose *Offline playbook*.
+**Gemini key:** in the app, *Brain → Gemini live → Use my own key* stores your key only in your browser's localStorage and takes priority over the demo key. For local development put `VITE_GEMINI_API_KEY=...` in `.env.local`. No key is committed to this repository: the hosted demo key lives in an encrypted GitHub Actions secret and is injected only at build time. Without any key, choose *Offline playbook*.
+
+**Deploy:** every push to `main` runs [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) — type-check, tests, build — and publishes the build to GitHub Pages as an artifact, so the repository keeps a single branch.
 
 **Artwork:** generate images from `prompts/IMAGE_PROMPTS.md` on a solid purple background, save them as `assets-raw/<id>.png`, then run `python scripts/remove_bg.py` — it keys out the purple, trims and writes transparent WebP files to `src/assets/img/`, which the site picks up automatically (SVG fallbacks are used for anything missing).
 
