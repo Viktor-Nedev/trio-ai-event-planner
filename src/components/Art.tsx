@@ -9,6 +9,9 @@ export const IMG: Record<string, string> = Object.fromEntries(
 type MascotId = 'mastermind' | 'workhorse' | 'advocate';
 const FILE: Record<MascotId, string> = { mastermind: 'mastermind', workhorse: 'workhorse', advocate: 'devils-advocate' };
 
+/** True when the optional action pose for this agent has been generated. */
+export const hasPose = (id: MascotId) => !!IMG[`${FILE[id]}-active`];
+
 export function Mascot({ id, className, style, active }: { id: MascotId; className?: string; style?: CSSProperties; active?: boolean }) {
   // An optional "<name>-active" action pose is shown while that agent is working.
   const src = (active && IMG[`${FILE[id]}-active`]) || IMG[FILE[id]];

@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { IMG, Mascot, Prop } from './Art';
+import { IMG, Mascot, Prop, hasPose } from './Art';
 import { go, scrollToId, type Route } from '../App';
 import { useTilt } from './fx';
 
@@ -365,7 +365,14 @@ const AGENTS = [
 
 function TiltMascot({ id }: { id: 'mastermind' | 'workhorse' | 'advocate' }) {
   const ref = useTilt<HTMLDivElement>(12);
-  return <div className="ap-mascot" ref={ref} data-hover><Mascot id={id} /></div>;
+  // With an action pose available, hovering the panel swaps the idle pose for it.
+  const pose = hasPose(id);
+  return (
+    <div className={`ap-mascot ${pose ? 'has-pose' : ''}`} ref={ref} data-hover>
+      <Mascot id={id} />
+      {pose && <Mascot id={id} active className="ap-pose" />}
+    </div>
+  );
 }
 
 export function TrioSection() {

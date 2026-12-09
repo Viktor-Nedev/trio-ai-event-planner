@@ -4,7 +4,7 @@ import type { AgentId, Brief, EventInput, EventType, LogEntry, Phase, Review, Ru
 import { addDays, money, todayIso } from '../lib/time';
 import { KB } from '../agents/knowledge';
 import { runTrio } from '../agents/orchestrator';
-import { getKey, setKey } from '../agents/gemini';
+import { getKey, hasBuildKey, hasOwnKey, setKey } from '../agents/gemini';
 import { IMG, Mascot, Prop } from './Art';
 import { Magnetic } from './Landing';
 import Results from './Results';
@@ -37,6 +37,8 @@ export default function Planner({ ready }: { ready: boolean }) {
   const [engine, setEngine] = useState<'gemini' | 'offline'>(getKey() ? 'gemini' : 'offline');
   const [keyDraft, setKeyDraft] = useState('');
   const [hasKey, setHasKey] = useState(!!getKey());
+  const [ownKey, setOwnKey] = useState(hasOwnKey());
+  const [showKey, setShowKey] = useState(false);
   const [phase, setPhase] = useState<Phase>('idle');
   const [phaseDetail, setPhaseDetail] = useState('');
   const [log, setLog] = useState<LogEntry[]>([]);
@@ -99,6 +101,8 @@ export default function Planner({ ready }: { ready: boolean }) {
       setKey(keyDraft.trim());
       setHasKey(true);
       setKeyDraft('');
+      setOwnKey(true);
+      setShowKey(false);
     }
     abort.current?.abort();
     abort.current = new AbortController();
@@ -247,11 +251,21 @@ export default function Planner({ ready }: { ready: boolean }) {
               <button type="button" className={engine === 'gemini' ? 'on' : ''} onClick={() => setEngine('gemini')}>Gemini live</button>
               <button type="button" className={engine === 'offline' ? 'on' : ''} onClick={() => setEngine('offline')}>Offline playbook</button>
             </div>
-            {engine === 'gemini' && !hasKey && (
-              <input className="key-input" type="password" placeholder="Paste a Gemini API key — stays in your browser" value={keyDraft} onChange={(e) => setKeyDraft(e.target.value)} autoComplete="off" />
-            )}
-            {engine === 'gemini' && hasKey && (
-              <p className="engine-note">Gemini key ready ✓ <button type="button" className="link" onClick={() => { setKey(''); setHasKey(!!getKey()); }}>forget key</button></p>
+            {engine === 'gemini' && (
+              <div className="key-box">
+                {ownKey ? (
+                  <p className="engine-note"><i className="key-dot" /> Using your own Gemini key.{' '}
+                    <button type="button" className="link" onClick={() => { setKey(''); setOwnKey(false); setHasKey(!!getKey()); }}>{hasBuildKey() ? 'Switch back to the demo key' : 'Forget key'}</button>
+                  </p>
+                ) : hasBuildKey() ? (
+                  <p className="engine-note"><i className="key-dot" /> Demo key built in. Just press the button.{' '}
+                    <button type="button" className="link" onClick={() => setShowKey((v) => !v)}>{showKey ? 'Cancel' : 'Use my own key'}</button>
+                  </p>
+                ) : null}
+                {!ownKey && (showKey || !hasBuildKey()) && (
+                  <input className="key-input" type="password" placeholder="Paste a Gemini API key. It stays in your browser." value={keyDraft} onChange={(e) => setKeyDraft(e.target.value)} autoComplete="off" />
+                )}
+              </div>
             )}
             {engine === 'offline' && <p className="engine-note">Same three agents, driven by built-in event playbooks. No key needed.</p>}
           </div>
@@ -266,7 +280,7 @@ export default function Planner({ ready }: { ready: boolean }) {
         {/* ---------------- Stage: live agents ---------------- */}
         <div className="stage" id="stage">
           <div className="stage-head">
-            <span className={`live-dot ${running ? 'on' : ''}`} /> {running ? 'LIVE — agents at work' : phase === 'done' ? 'Plan approved' : 'Backstage — waiting for a brief'}
+            <span className={`live-dot ${running ? 'on' : phase === 'done' ? 'ok' : ''}`} /> {running ? 'LIVE — agents at work' : phase === 'done' ? 'Plan approved' : 'Backstage — waiting for a brief'}
             {result && <span className="stage-time">{(result.elapsedMs / 1000).toFixed(1)}s · {result.engine === 'gemini' ? result.model : 'offline'}</span>}
           </div>
           <div className="crew">

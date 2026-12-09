@@ -13,6 +13,8 @@ Built solo for **PromptWars × Syntax Squad** (Hack2skill, 9 Dec 2026) — probl
 | ![Theatre-curtain page transition](docs/curtain.jpg) | ![Planner page](docs/planner-page.jpg) |
 | **The agents at work** | **The checked plan** |
 | ![Live agent stage](docs/planner.jpg) | ![Results](docs/results.jpg) |
+| **What the Devil's Advocate caught** | **Approved: the trio celebrates** |
+| ![Review rounds and fixed issues](docs/review.jpg) | ![The trio celebrating an approved plan](docs/celebrate.jpg) |
 
 ---
 
@@ -40,12 +42,12 @@ Why the critic uses code *and* an LLM: language models are bad at arithmetic, cl
 
 ## Features
 
-- **Live agent stage** — watch the three agents hand work to each other, see each step tick off, and see exactly what the Devil's Advocate sends back in each round.
-- **Results that are ready to use** — run-of-show timeline, budget donut + per-guest cost, checklist grouped by phase (early prep → after the event) with progress, and a full risk report of what was caught and fixed.
+- **Live agent stage** — watch the three agents hand work to each other, see each step tick off, and see exactly what the Devil's Advocate sends back in each round. Whoever is working switches to an action pose: Mastermind gets a light bulb over a blueprint, Workhorse hauls boxes, Devil's Advocate reaches for the rubber stamp.
+- **Results that are ready to use** — run-of-show timeline, budget donut + per-guest cost, checklist grouped by phase (early prep → after the event) with progress, and a full risk report: a score-climb card per review round, every issue with its fix, a "fixed" badge only when a later round stopped raising it, and Mastermind's assumptions on a blueprint sheet. Every card carries the face of the agent who made it.
 - **Export** — copy as Markdown, add the schedule and every task to your calendar (`.ics`), download JSON, or print / save as PDF.
-- **Two brains** — *Gemini live* (Gemini 3.5 Flash with structured JSON output) or an *Offline playbook* that runs the same three-agent loop from built-in knowledge for 6 event types, so the demo works without a key. If a Gemini call fails mid-run, that step falls back to the playbook instead of crashing.
+- **Two brains** — *Gemini live* (Gemini 3.5 Flash with structured JSON output) or an *Offline playbook* that runs the same three-agent loop from built-in knowledge for 6 event types. The hosted demo ships with a demo Gemini key, so it runs live with one click; **Use my own key** swaps in yours (kept only in your browser). If a Gemini call fails mid-run, that step falls back to the playbook instead of crashing.
 - **Two pages, one show** — the landing page tells the story; the planner lives on its own page (`#/plan`). Every "Plan an event" button closes a theatre curtain over the page, the trio takes a bow, and the curtain opens backstage on the planner. Browser back/forward plays the same transition.
-- **Award-site styling** — illustrated parallax hero with sweeping stage spotlights, the three mascots who talk when you poke them and lean toward your cursor, preloader, smooth scroll, pinned horizontal agent showcase with 3D-tilt mascots, scroll-velocity marquee, scroll-drawn loop diagram, a golden ticket that turns in 3D as you scroll, decoding labels, magnetic buttons, cursor with context labels, scroll progress bar, confetti and an "Approved" stamp when the critic signs off. Respects `prefers-reduced-motion`.
+- **Award-site styling** — illustrated festival hero with sweeping stage spotlights (the copy and artwork stay put, so the text is always readable), the three mascots who talk when you poke them, agent panels that swap to the action pose on hover, a dimmed backstage room behind the planner, preloader, smooth scroll, pinned horizontal agent showcase with 3D-tilt mascots, scroll-velocity marquee, scroll-drawn loop diagram, a golden ticket that turns in 3D as you scroll, decoding labels, magnetic buttons, cursor with context labels, scroll progress bar, confetti and an "Approved" stamp when the critic signs off. Respects `prefers-reduced-motion`.
 
 ## Key prompts
 
@@ -91,7 +93,7 @@ Prompts used to build the project (with an AI coding assistant) are in [`prompts
 ## How it's built
 
 - **React + TypeScript + Vite**, deployed as a static site on **GitHub Pages** — no backend.
-- **Gemini API** called directly from the browser with structured output (`responseMimeType: application/json` + `responseSchema`), low thinking level for speed, and model fallback (`gemini-3.5-flash → gemini-flash-latest → gemini-2.5-flash`).
+- **Gemini API** called directly from the browser with structured output (`responseMimeType: application/json` + `responseSchema`), low thinking level for speed, and model fallback (`gemini-3.5-flash → gemini-2.5-flash → gemini-flash-latest`).
 - **GSAP + ScrollTrigger + Lenis** for motion.
 - **Vitest** tests that prove the loop works: the critic catches overspending, clashes and late tasks, and for every event type the final plan sums exactly to the budget, has no overlapping slots and no critical issues.
 
@@ -117,7 +119,7 @@ npm test           # unit tests for the agent loop
 npm run build      # production build in dist/
 ```
 
-**Gemini key:** paste it into the *Brain → Gemini live* field in the app (it is stored only in your browser's localStorage), or create `.env.local` with `VITE_GEMINI_API_KEY=...` for local development. No key is committed to this repository. Without a key, choose *Offline playbook*.
+**Gemini key:** in the app, *Brain → Gemini live → Use my own key* stores your key only in your browser's localStorage and takes priority over the demo key. For local development put `VITE_GEMINI_API_KEY=...` in `.env.local`. No key is committed to this repository: `scripts/deploy.sh` moves `.env.local` aside while building and only embeds the demo key from the gitignored `.env.production.local`. Without any key, choose *Offline playbook*.
 
 **Artwork:** generate images from `prompts/IMAGE_PROMPTS.md` on a solid purple background, save them as `assets-raw/<id>.png`, then run `python scripts/remove_bg.py` — it keys out the purple, trims and writes transparent WebP files to `src/assets/img/`, which the site picks up automatically (SVG fallbacks are used for anything missing).
 

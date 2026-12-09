@@ -21,6 +21,14 @@ export const setKey = (k: string) => {
   }
 };
 export const hasBuildKey = () => !!BUILD_KEY;
+/** True when the visitor pasted their own key (it then wins over the built-in demo key). */
+export const hasOwnKey = () => {
+  try {
+    return !!localStorage.getItem(KEY_STORE);
+  } catch {
+    return false;
+  }
+};
 
 export class GeminiError extends Error {
   constructor(message: string, public status?: number) {

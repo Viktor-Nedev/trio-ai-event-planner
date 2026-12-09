@@ -4,6 +4,18 @@ import type { RunResult } from '../lib/types';
 import { daysBetween, money, prettyDate, toMin, todayIso } from '../lib/time';
 import { KB } from '../agents/knowledge';
 import { download, toICS, toMarkdown } from '../lib/export';
+import { IMG, Mascot } from './Art';
+
+type Agent = 'mastermind' | 'workhorse' | 'advocate';
+/** Card title with the face of the agent who produced that part of the plan. */
+function Title({ who, title, by }: { who: Agent; title: string; by: string }) {
+  return (
+    <div className="card-title">
+      <span className={`face face-${who}`}><Mascot id={who} /></span>
+      <div><h4>{title}</h4><small>{by}</small></div>
+    </div>
+  );
+}
 
 const PALETTE = ['#ffb43a', '#3fe0a5', '#ff6a4d', '#8fd6ff', '#f6a6ff', '#fff1dc', '#ffd27a', '#7cf0c3', '#ff8f6b'];
 
@@ -13,6 +25,10 @@ export default function Results({ result }: { result: RunResult }) {
   const final = reviews[reviews.length - 1];
   const caught = reviews.slice(0, -1).flatMap((r) => r.issues.filter((i) => i.severity !== 'info'));
   const total = plan.budget.reduce((s, b) => s + b.amount, 0);
+  // An issue counts as fixed only if no later review round raised it again.
+  const stillOpen = (round: number, issue: { id: string; message: string }) =>
+    reviews.some((r) => r.round > round && r.issues.some((x) => x.id === issue.id || x.message === issue.message));
+  const fixedCount = reviews.slice(0, -1).reduce((n, r) => n + r.issues.filter((i) => i.severity !== 'info' && !stillOpen(r.round, i)).length, 0);
   const [done, setDone] = useState<Record<number, boolean>>({});
   const [copied, setCopied] = useState(false);
 
@@ -97,7 +113,7 @@ export default function Results({ result }: { result: RunResult }) {
           <p className="sum-line">{brief.summary}</p>
           <div className="sum-pills">
             <span>{input.guests} guests</span><span>{money(input.budget, input.currency)}</span><span>{input.startTime} · {input.durationHours} h</span><span>{input.setting}</span>
-            <span className="pill-coral">{caught.length} issue{caught.length === 1 ? '' : 's'} caught & fixed</span>
+            <span className="pill-coral">{caught.length} issue{caught.length === 1 ? '' : 's'} caught{fixedCount === caught.length ? ' & fixed' : `, ${fixedCount} fixed`}</span>
             <span className="pill-mint">{reviews.length} review round{reviews.length === 1 ? '' : 's'}</span>
           </div>
         </div>
@@ -112,7 +128,7 @@ export default function Results({ result }: { result: RunResult }) {
       <div className="res-grid">
         {/* ---------------- Schedule ---------------- */}
         <div className="res-card res-schedule">
-          <div className="card-head"><h4>Run-of-show</h4><span>{plan.schedule[0]?.start}–{plan.schedule[plan.schedule.length - 1]?.end}</span></div>
+          <div className="card-head"><Title who="workhorse" title="Run-of-show" by="built by Workhorse" /><span>{plan.schedule[0]?.start}–{plan.schedule[plan.schedule.length - 1]?.end}</span></div>
           <div className="dayline" aria-hidden>
             {plan.schedule.map((s, i) => (
               <i key={i} className={`k-${s.kind}`} style={{ left: `${((toMin(s.start) - dayStart) / span) * 100}%`, width: `${((toMin(s.end) - toMin(s.start)) / span) * 100}%` }} />
@@ -134,7 +150,7 @@ export default function Results({ result }: { result: RunResult }) {
 
         {/* ---------------- Budget ---------------- */}
         <div className="res-card res-budget">
-          <div className="card-head"><h4>Budget split</h4><span className={total > input.budget ? 'bad' : 'good'}>{money(total, input.currency)} / {money(input.budget, input.currency)}</span></div>
+          <div className="card-head"><Title who="workhorse" title="Budget split" by="built by Workhorse, audited by Devil's Advocate" /><span className={total > input.budget ? 'bad' : 'good'}>{money(total, input.currency)} / {money(input.budget, input.currency)}</span></div>
           <div className="donut-wrap">
             <svg viewBox="0 0 180 180" className="donut">
               <circle cx="90" cy="90" r={R} fill="none" stroke="rgba(255,241,220,.08)" strokeWidth="22" />
@@ -158,12 +174,12 @@ export default function Results({ result }: { result: RunResult }) {
 
       {/* ---------------- Checklist ---------------- */}
       <div className="res-card res-check">
-        <div className="card-head"><h4>Checklist</h4><span>{doneCount}/{plan.checklist.length} done</span></div>
+        <div className="card-head"><Title who="workhorse" title="Checklist" by="tick things off as you go" /><span>{doneCount}/{plan.checklist.length} done</span></div>
         <div className="progress"><i style={{ width: `${(doneCount / Math.max(1, plan.checklist.length)) * 100}%` }} /></div>
         <div className="check-groups">
           {groups.map((g) => (
             <div key={g.label} className="check-group">
-              <h5>{g.label}</h5>
+              <h5>{g.label}<span>{g.items.filter(({ i }) => done[i]).length}/{g.items.length}</span></h5>
               {g.items.map(({ c, i }) => (
                 <label key={i} className={`check ${done[i] ? 'is-done' : ''}`}>
                   <input type="checkbox" checked={!!done[i]} onChange={(e) => setDone((d) => ({ ...d, [i]: e.target.checked }))} />
@@ -182,7 +198,20 @@ export default function Results({ result }: { result: RunResult }) {
 
       {/* ---------------- Devil's Advocate report ---------------- */}
       <div className="res-card res-risk">
-        <div className="card-head"><h4>What the Devil's Advocate caught</h4><span>{caught.length ? 'all sent back & fixed' : 'nothing blocking'}</span></div>
+        {IMG['devils-advocate-active'] && <img className="risk-art" src={IMG['devils-advocate-active']} alt="" />}
+        <div className="card-head">
+          <Title who="advocate" title="What the Devil's Advocate caught" by={caught.length ? `${caught.length} problem${caught.length === 1 ? '' : 's'} sent back, ${fixedCount} fixed before you saw the plan` : 'nothing blocking, approved on the first pass'} />
+        </div>
+        <div className="climb" aria-label="Readiness score by review round">
+          {reviews.map((r) => (
+            <div key={r.round} className={`climb-step ${r.verdict}`}>
+              <span>Round {r.round}</span>
+              <b>{r.score}</b>
+              <div className="climb-bar"><i style={{ width: `${r.score}%` }} /></div>
+              <em>{r.verdict === 'approved' ? 'approved ✓' : `${r.issues.length} issue${r.issues.length === 1 ? '' : 's'} · sent back`}</em>
+            </div>
+          ))}
+        </div>
         {reviews.map((r) => (
           <div key={r.round} className="risk-round">
             <div className={`risk-tag ${r.verdict}`}>Round {r.round} · {r.verdict === 'approved' ? 'approved' : 'sent back'} · score {r.score}</div>
@@ -195,13 +224,15 @@ export default function Results({ result }: { result: RunResult }) {
                     <b>{i.message}</b>
                     <small>Fix → {i.fix} <em>· {i.area} · {i.source === 'rule' ? 'code check' : 'AI review'}</em></small>
                   </div>
+                  {r.verdict !== 'approved' && !stillOpen(r.round, i) && <span className="fixed">fixed</span>}
                 </li>
               ))}
             </ul>
           </div>
         ))}
         <div className="assume">
-          <h5>Mastermind's assumptions</h5>
+          <div className="assume-head"><Title who="mastermind" title="Mastermind's notes" by="what the plan assumes and what it puts first" /></div>
+          <h5>Assumptions</h5>
           <ul>{brief.assumptions.map((a) => <li key={a}>{a}</li>)}</ul>
           <h5>Priorities</h5>
           <ol>{brief.priorities.map((a) => <li key={a}>{a}</li>)}</ol>
