@@ -132,6 +132,11 @@ html.has-cursor .cursor-dot, html.has-cursor .cursor-ring { display: block; }
 .hero-mascot > * { width: 100%; animation: bob 4s ease-in-out infinite; filter: drop-shadow(0 20px 30px rgba(20, 11, 38, 0.5)); }
 .hm-mastermind { width: clamp(130px, 18vw, 290px); } .hm-mastermind > * { animation-delay: -1.3s; }
 .hm-advocate > * { animation-delay: -2.6s; }
+.hero-mascot { position: relative; pointer-events: auto; }
+.hero-mascot > .bubble { position: absolute; left: 50%; top: -6%; width: max-content; max-width: 220px; z-index: 2; padding: 10px 16px; border-radius: 18px 18px 18px 4px; font-family: var(--serif); font-style: italic; font-size: clamp(16px, 1.5vw, 22px); line-height: 1.1; color: var(--night); background: var(--cream); box-shadow: 0 12px 30px -10px rgba(20, 11, 38, 0.6); opacity: 0; transform: translate(-20%, 10px) scale(0.6); transform-origin: bottom left; transition: opacity 0.35s var(--ease), transform 0.5s var(--ease); animation: none; filter: none; pointer-events: none; }
+.hero-mascot.talking > .bubble, .hero-mascot:hover > .bubble { opacity: 1; transform: translate(-20%, -100%) scale(1); }
+.b-amber { background: var(--amber) !important; } .b-mint { background: var(--mint) !important; } .b-coral { background: var(--coral) !important; }
+.hero-mascot:hover > svg, .hero-mascot:hover > img { animation-duration: 0.6s; }
 @keyframes bob { 50% { transform: translateY(-14px) rotate(1.5deg); } }
 .float-prop { position: absolute; z-index: 4; width: clamp(60px, 7vw, 110px); pointer-events: none; }
 .float-prop > * { animation: floaty 7s ease-in-out infinite; }

@@ -17,6 +17,9 @@ export function localBrief(input: EventInput): Brief {
       `${input.setting === 'outdoor' ? 'Outdoor venue — weather is a live risk.' : 'Indoor venue with power and basic seating.'}`,
       `${lead} day(s) of lead time${lead < 14 ? ' — a compressed timeline' : ''}.`,
       `Expect ~10 % no-shows; cater for ${Math.ceil(input.guests * 0.95)} people.`,
+      ...(perGuest * (INR_PER[input.currency] ?? 1) < kb.minFoodPerGuestINR * 2
+        ? [`Budget is tight for a ${kb.label.toLowerCase()} — food first, DIY decor, no paid entertainment.`]
+        : []),
     ],
     priorities: ['Guest experience first', 'Never exceed the budget', 'Every task has one owner and a deadline'],
     steps: [

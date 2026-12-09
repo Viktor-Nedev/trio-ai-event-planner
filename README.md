@@ -6,6 +6,12 @@
 
 Built solo for **PromptWars × Syntax Squad** (Hack2skill, 9 Dec 2026) — problem statement *"The Agent Trio (AI Event Planner)"*.
 
+![TRIO hero](docs/hero.jpg)
+
+| The agents at work | The checked plan |
+|---|---|
+| ![Live agent stage](docs/planner.jpg) | ![Results](docs/results.jpg) |
+
 ---
 
 ## The problem

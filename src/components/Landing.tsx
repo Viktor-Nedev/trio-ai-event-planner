@@ -139,7 +139,16 @@ export function Hero({ ready }: { ready: boolean }) {
         .to('.hero-badge', { autoAlpha: 1, y: 0, duration: 0.6 }, '-=0.8')
         .to('.hero-sub', { autoAlpha: 1, y: 0, duration: 0.8 }, '-=0.6')
         .to('.hero-ctas', { autoAlpha: 1, y: 0, duration: 0.8 }, '-=0.6')
-        .to('.hero-mascot', { yPercent: 0, autoAlpha: 1, duration: 1.2, stagger: 0.12, ease: 'back.out(1.6)' }, '-=1');
+        .to('.hero-mascot', { yPercent: 0, autoAlpha: 1, duration: 1.2, stagger: 0.12, ease: 'back.out(1.6)' }, '-=1')
+        // The trio introduce themselves once, in planning order.
+        .add(() => say('.hm-mastermind'), '+=0.2')
+        .add(() => say('.hm-workhorse'), '+=0.9')
+        .add(() => say('.hm-advocate'), '+=0.9');
+      const say = (sel: string) => {
+        const el = root.current?.querySelector(sel);
+        el?.classList.add('talking');
+        setTimeout(() => el?.classList.remove('talking'), 2600);
+      };
     }, root);
 
     // Mouse parallax for depth.
@@ -245,9 +254,9 @@ export function Hero({ ready }: { ready: boolean }) {
       </svg>
 
       <div className="hero-mascots">
-        <div className="hero-mascot hm-workhorse"><Mascot id="workhorse" /></div>
-        <div className="hero-mascot hm-mastermind"><Mascot id="mastermind" /></div>
-        <div className="hero-mascot hm-advocate"><Mascot id="advocate" /></div>
+        <div className="hero-mascot hm-workhorse" data-hover><span className="bubble b-mint">I'll build it!</span><Mascot id="workhorse" /></div>
+        <div className="hero-mascot hm-mastermind" data-hover><span className="bubble b-amber">I'll plan it.</span><Mascot id="mastermind" /></div>
+        <div className="hero-mascot hm-advocate" data-hover><span className="bubble b-coral">…and I'll break it.</span><Mascot id="advocate" /></div>
       </div>
       <div className="hero-scroll">scroll<span /></div>
     </section>
