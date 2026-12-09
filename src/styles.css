@@ -117,7 +117,9 @@ html.has-cursor .cursor-dot, html.has-cursor .cursor-ring { display: block; }
 .hero-badge { display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px; border-radius: 99px; background: rgba(20, 11, 38, 0.45); border: 1px solid var(--line); backdrop-filter: blur(8px); font-size: 14px; font-weight: 600; margin-bottom: 22px; }
 .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 0 0 rgba(63, 224, 165, 0.7); animation: pulse 1.8s infinite; }
 @keyframes pulse { 70% { box-shadow: 0 0 0 12px rgba(63, 224, 165, 0); } 100% { box-shadow: 0 0 0 0 rgba(63, 224, 165, 0); } }
-.hero-title { margin: 0; font-size: clamp(54px, 10.5vw, 176px); font-weight: 800; line-height: 0.86; letter-spacing: -0.055em; display: flex; flex-wrap: wrap; justify-content: center; column-gap: 0.22em; max-width: 14ch; text-shadow: 0 8px 40px rgba(20, 11, 38, 0.35); }
+.hero-title { margin: 0; font-size: clamp(50px, 9vw, 150px); font-weight: 800; line-height: 0.86; letter-spacing: -0.055em; display: flex; flex-wrap: wrap; justify-content: center; column-gap: 0.22em; text-shadow: 0 8px 40px rgba(20, 11, 38, 0.35); }
+.hero-title .br { flex-basis: 100%; height: 0; }
+@media (max-width: 560px) { .hero-title .br { display: none; } }
 .hero-title .w { display: inline-block; overflow: hidden; padding: 0.04em 0 0.1em; }
 .hero-title .w > span { display: inline-block; }
 .w-it > span { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -0.02em; }
@@ -140,7 +142,7 @@ html.has-cursor .cursor-dot, html.has-cursor .cursor-ring { display: block; }
 .hero-scroll span { width: 60px; height: 1px; background: var(--cream-3); position: relative; overflow: hidden; }
 .hero-scroll span::after { content: ''; position: absolute; inset: 0; background: var(--cream); animation: scan 2s var(--ease) infinite; }
 @keyframes scan { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
-@media (max-width: 700px) { .fp1, .fp3 { display: none; } .hero-mascots { gap: 0; } .hero-copy { padding-top: 104px; } }
+@media (max-width: 700px) { .fp1, .fp2, .fp3 { display: none; } .hero-mascots { gap: 0; } .hero-copy { padding-top: 104px; } }
 
 /* ---------------- marquee ---------------- */
 .marquee { position: relative; z-index: 2; background: var(--amber); color: var(--night); padding: 18px 0; overflow: hidden; transform: rotate(-2deg) scale(1.04); margin: -30px 0 0; box-shadow: 0 20px 60px -20px rgba(0, 0, 0, 0.6); }
