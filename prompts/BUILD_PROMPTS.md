@@ -80,3 +80,18 @@ per-guest cost and notes per line, checklist grouped by phase with check-off pro
 showing what was caught in each round and how it was fixed, plus export to Markdown, .ics calendar,
 JSON and print/PDF.
 ```
+
+### 8. Artwork, separate planner page and page transition
+
+```text
+Here are the generated images on a solid #8000FF background. Key out the purple, trim them and wire
+them in: sky and venue as parallax layers in the hero, the three mascots in the hero, agent panels,
+live stage and footer, the event-type icons in the form tiles and the marquee, the props as floating
+parallax objects. Move the planner to its own page (hash route #/plan so it works on GitHub Pages).
+Every "Plan an event" button plays a theatre-curtain transition: red velvet halves close, the trio
+takes a bow in a spotlight, the page swaps underneath, the curtain opens and the planner's entrance
+animation starts as it lifts. Back/forward must play the same transition. Then add more motion:
+sweeping stage spotlights, mascots that talk when clicked and lean toward the cursor, a 3D golden
+ticket CTA that turns with scroll, scroll-velocity marquee, decoding eyebrow labels, cursor labels,
+scroll progress, confetti and an "Approved" stamp when the critic signs off.
+```

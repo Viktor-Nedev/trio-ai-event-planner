@@ -8,8 +8,10 @@ Built solo for **PromptWars × Syntax Squad** (Hack2skill, 9 Dec 2026) — probl
 
 ![TRIO hero](docs/hero.jpg)
 
-| The agents at work | The checked plan |
+| Curtain transition to the planner | The planner page |
 |---|---|
+| ![Theatre-curtain page transition](docs/curtain.jpg) | ![Planner page](docs/planner-page.jpg) |
+| **The agents at work** | **The checked plan** |
 | ![Live agent stage](docs/planner.jpg) | ![Results](docs/results.jpg) |
 
 ---
@@ -42,7 +44,8 @@ Why the critic uses code *and* an LLM: language models are bad at arithmetic, cl
 - **Results that are ready to use** — run-of-show timeline, budget donut + per-guest cost, checklist grouped by phase (early prep → after the event) with progress, and a full risk report of what was caught and fixed.
 - **Export** — copy as Markdown, add the schedule and every task to your calendar (`.ics`), download JSON, or print / save as PDF.
 - **Two brains** — *Gemini live* (Gemini 3.5 Flash with structured JSON output) or an *Offline playbook* that runs the same three-agent loop from built-in knowledge for 6 event types, so the demo works without a key. If a Gemini call fails mid-run, that step falls back to the playbook instead of crashing.
-- **Award-site styling** — illustrated parallax hero, preloader, smooth scroll, pinned horizontal agent showcase, scroll-drawn loop diagram, magnetic buttons, custom cursor, grain. Respects `prefers-reduced-motion`.
+- **Two pages, one show** — the landing page tells the story; the planner lives on its own page (`#/plan`). Every "Plan an event" button closes a theatre curtain over the page, the trio takes a bow, and the curtain opens backstage on the planner. Browser back/forward plays the same transition.
+- **Award-site styling** — illustrated parallax hero with sweeping stage spotlights, the three mascots who talk when you poke them and lean toward your cursor, preloader, smooth scroll, pinned horizontal agent showcase with 3D-tilt mascots, scroll-velocity marquee, scroll-drawn loop diagram, a golden ticket that turns in 3D as you scroll, decoding labels, magnetic buttons, cursor with context labels, scroll progress bar, confetti and an "Approved" stamp when the critic signs off. Respects `prefers-reduced-motion`.
 
 ## Key prompts
 
