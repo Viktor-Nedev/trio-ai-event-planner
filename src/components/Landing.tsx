@@ -516,6 +516,7 @@ export function Showtime() {
       <div className="st-prop sp2"><Prop id="prop-calendar" /></div>
       <div className="st-prop sp3"><Prop id="prop-coins" /></div>
       <div className="st-prop sp4"><Prop id="prop-balloon" /></div>
+      {IMG['prop-megaphone'] && <div className="st-prop sp5"><Prop id="prop-megaphone" /></div>}
       <div className="st-copy">
         <p className="eyebrow st-fade">Showtime</p>
         <h2 className="display">

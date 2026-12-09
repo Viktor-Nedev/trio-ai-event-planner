@@ -2,7 +2,7 @@
 
 All artwork on the site was generated from these prompts. Every image marked **chroma** is rendered on a flat purple `#8000FF` background, then `scripts/remove_bg.py` keys the purple out, trims the image and saves a transparent WebP into `src/assets/img/`.
 
-Save each raw result as `assets-raw/<id>.png`, then run `python scripts/remove_bg.py` and rebuild.
+Save each raw result as `assets-raw/<id>.png`, then run `python scripts/remove_bg.py` and rebuild. For the `*-active` and `trio-celebrate` images, attach the original character images as reference so the characters stay identical.
 
 ## `hero-sky` — 16:9
 
@@ -100,10 +100,44 @@ An icon-like object representing a conference: a small wooden speaker podium wit
 An icon-like object representing a community meetup: two coffee cups (one coral, one mint) clinking together with two small cream speech bubbles above them. Centered, compact. Stylized 3D cartoon illustration with a soft clay / vinyl-toy look, smooth rounded shapes, warm cinematic rim lighting, charming animated-film quality, crisp clean silhouette, high detail, no text, no letters, no watermark. Isolated on a perfectly flat, uniform, solid pure purple background (hex #8000FF) that fills the whole frame. No gradient, no vignette, no floor, no cast shadow on the background. Do not use any purple or violet color on the subject itself. Leave generous empty padding around the subject.
 ```
 
-## `trio` — 16:9 · chroma
-
-Attach as reference images: mastermind.png, workhorse.png, devils-advocate.png
+## `mastermind-active` — 1:1 · chroma
 
 ```text
-Use the three characters from the reference images exactly as they look (same colors, outfits and props). They pose together as one team for a group photo: the owl Mastermind in the middle slightly in front, pointing forward; the horse Workhorse on the left giving a big thumbs-up while holding the clipboard; the red imp Devil's Advocate on the right peeking through the magnifying glass. Full bodies, all three fully visible, standing on nothing. Stylized 3D cartoon illustration with a soft clay / vinyl-toy look, smooth rounded shapes, warm cinematic rim lighting, charming animated-film quality, crisp clean silhouette, high detail, no text, no letters, no watermark. Isolated on a perfectly flat, uniform, solid pure purple background (hex #8000FF) that fills the whole frame. No gradient, no vignette, no floor, no cast shadow on the background. Do not use any purple or violet color on the subject itself. Leave generous empty padding around the subject.
+The same character Mastermind from the reference image (round chubby owl, golden-amber and cream feathers, small round brass spectacles, tiny headset microphone) in an action pose: deep in thought, one wing tapping its chin, the other wing holding an unrolled blueprint, a small glowing light bulb floating above its head. Focused, clever expression. Full body, three-quarter view, centered. Keep the exact same character design, colors and proportions as the reference. Stylized 3D cartoon illustration with a soft clay / vinyl-toy look, smooth rounded shapes, warm cinematic rim lighting, charming animated-film quality, crisp clean silhouette, high detail, no text, no letters, no watermark. Isolated on a perfectly flat, uniform, solid pure purple background (hex #8000FF) that fills the whole frame. No gradient, no vignette, no floor, no cast shadow on the background. Do not use any purple or violet color on the subject itself. Leave generous empty padding around the subject.
+```
+
+## `workhorse-active` — 1:1 · chroma
+
+```text
+The same character Workhorse from the reference image (upright cream-and-chestnut horse, mint-green overalls, leather tool belt, orange hard hat, pencil behind the ear) in an action pose: mid-stride, hurrying while carrying a tall wobbling stack of clipboards and boxes, a small bead of effort sweat on the forehead, big determined grin. Full body, three-quarter view, centered. Keep the exact same character design, colors and proportions as the reference. Stylized 3D cartoon illustration with a soft clay / vinyl-toy look, smooth rounded shapes, warm cinematic rim lighting, charming animated-film quality, crisp clean silhouette, high detail, no text, no letters, no watermark. Isolated on a perfectly flat, uniform, solid pure purple background (hex #8000FF) that fills the whole frame. No gradient, no vignette, no floor, no cast shadow on the background. Do not use any purple or violet color on the subject itself. Leave generous empty padding around the subject.
+```
+
+## `devils-advocate-active` — 1:1 · chroma
+
+```text
+The same character Devil's Advocate from the reference image (small chubby coral-red imp, cream horns, pointed ears, black bow tie, arrow-tipped tail) in an action pose: leaning forward and slamming a big wooden rubber stamp down with both hands, eyebrows raised, mischievous satisfied grin, the red marker tucked behind one ear. Full body, three-quarter view, centered. Keep the exact same character design, colors and proportions as the reference. Stylized 3D cartoon illustration with a soft clay / vinyl-toy look, smooth rounded shapes, warm cinematic rim lighting, charming animated-film quality, crisp clean silhouette, high detail, no text, no letters, no watermark. Isolated on a perfectly flat, uniform, solid pure purple background (hex #8000FF) that fills the whole frame. No gradient, no vignette, no floor, no cast shadow on the background. Do not use any purple or violet color on the subject itself. Leave generous empty padding around the subject.
+```
+
+## `trio-celebrate` — 16:9 · chroma
+
+```text
+The same three characters from the reference images celebrating together after finishing a job: Workhorse the horse in mint overalls and orange hard hat throwing a clipboard in the air, Mastermind the owl in brass spectacles cheering with both wings up, Devil's Advocate the coral-red imp holding up a document with a big mint-green check mark and grinning. A few pieces of amber, mint and coral confetti around them. Full bodies, side by side, centered, all three at the same scale. Keep the exact same character designs as the references. Stylized 3D cartoon illustration with a soft clay / vinyl-toy look, smooth rounded shapes, warm cinematic rim lighting, charming animated-film quality, crisp clean silhouette, high detail, no text, no letters, no watermark. Isolated on a perfectly flat, uniform, solid pure purple background (hex #8000FF) that fills the whole frame. No gradient, no vignette, no floor, no cast shadow on the background. Do not use any purple or violet color on the subject itself. Leave generous empty padding around the subject.
+```
+
+## `backstage` — 16:9
+
+```text
+Wide panoramic illustrated backstage area of a small festival stage at night, seen from behind the curtain: heavy deep-red velvet curtains on the left and right, wooden flight cases and cable reels, a rolling clothes rack, a lit dressing-room mirror ringed with warm bulbs, coiled ropes, a ladder, strings of fairy lights, a clipboard pinned to a wall. Dim, moody, mostly dark deep plum and indigo shadows with small pools of warm amber light so it can sit behind website content. Cozy hand-painted animated-film background art with subtle grain. No people, no text. Stylized 3D cartoon illustration with a soft clay / vinyl-toy look, smooth rounded shapes, warm cinematic rim lighting, charming animated-film quality, crisp clean silhouette, high detail, no text, no letters, no watermark.
+```
+
+## `prop-megaphone` — 3:4 · chroma
+
+```text
+A single cute cream-and-coral megaphone with a mint-green handle, tilted at a playful angle, with three small amber sound arcs coming out of it. Stylized 3D cartoon illustration with a soft clay / vinyl-toy look, smooth rounded shapes, warm cinematic rim lighting, charming animated-film quality, crisp clean silhouette, high detail, no text, no letters, no watermark. Isolated on a perfectly flat, uniform, solid pure purple background (hex #8000FF) that fills the whole frame. No gradient, no vignette, no floor, no cast shadow on the background. Do not use any purple or violet color on the subject itself. Leave generous empty padding around the subject.
+```
+
+## `prop-clipboard` — 3:4 · chroma
+
+```text
+A single wooden clipboard with a gold clip holding a cream checklist with three rows of mint-green check marks and simple blank lines (no readable text), a small amber pencil lying across it, tilted at a playful angle. Stylized 3D cartoon illustration with a soft clay / vinyl-toy look, smooth rounded shapes, warm cinematic rim lighting, charming animated-film quality, crisp clean silhouette, high detail, no text, no letters, no watermark. Isolated on a perfectly flat, uniform, solid pure purple background (hex #8000FF) that fills the whole frame. No gradient, no vignette, no floor, no cast shadow on the background. Do not use any purple or violet color on the subject itself. Leave generous empty padding around the subject.
 ```

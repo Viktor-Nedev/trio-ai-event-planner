@@ -129,6 +129,62 @@
       "size": "1K",
       "chroma": true,
       "prompt": "An icon-like object representing a community meetup: two coffee cups (one coral, one mint) clinking together with two small cream speech bubbles above them. Centered, compact."
+    },
+    {
+      "id": "mastermind-active",
+      "model": "gemini-3-pro-image",
+      "aspect": "1:1",
+      "size": "2K",
+      "chroma": true,
+      "prompt": "The same character Mastermind from the reference image (round chubby owl, golden-amber and cream feathers, small round brass spectacles, tiny headset microphone) in an action pose: deep in thought, one wing tapping its chin, the other wing holding an unrolled blueprint, a small glowing light bulb floating above its head. Focused, clever expression. Full body, three-quarter view, centered. Keep the exact same character design, colors and proportions as the reference."
+    },
+    {
+      "id": "workhorse-active",
+      "model": "gemini-3-pro-image",
+      "aspect": "1:1",
+      "size": "2K",
+      "chroma": true,
+      "prompt": "The same character Workhorse from the reference image (upright cream-and-chestnut horse, mint-green overalls, leather tool belt, orange hard hat, pencil behind the ear) in an action pose: mid-stride, hurrying while carrying a tall wobbling stack of clipboards and boxes, a small bead of effort sweat on the forehead, big determined grin. Full body, three-quarter view, centered. Keep the exact same character design, colors and proportions as the reference."
+    },
+    {
+      "id": "devils-advocate-active",
+      "model": "gemini-3-pro-image",
+      "aspect": "1:1",
+      "size": "2K",
+      "chroma": true,
+      "prompt": "The same character Devil's Advocate from the reference image (small chubby coral-red imp, cream horns, pointed ears, black bow tie, arrow-tipped tail) in an action pose: leaning forward and slamming a big wooden rubber stamp down with both hands, eyebrows raised, mischievous satisfied grin, the red marker tucked behind one ear. Full body, three-quarter view, centered. Keep the exact same character design, colors and proportions as the reference."
+    },
+    {
+      "id": "trio-celebrate",
+      "model": "gemini-3-pro-image",
+      "aspect": "16:9",
+      "size": "2K",
+      "chroma": true,
+      "prompt": "The same three characters from the reference images celebrating together after finishing a job: Workhorse the horse in mint overalls and orange hard hat throwing a clipboard in the air, Mastermind the owl in brass spectacles cheering with both wings up, Devil's Advocate the coral-red imp holding up a document with a big mint-green check mark and grinning. A few pieces of amber, mint and coral confetti around them. Full bodies, side by side, centered, all three at the same scale. Keep the exact same character designs as the references."
+    },
+    {
+      "id": "backstage",
+      "model": "gemini-3-pro-image",
+      "aspect": "16:9",
+      "size": "2K",
+      "chroma": false,
+      "prompt": "Wide panoramic illustrated backstage area of a small festival stage at night, seen from behind the curtain: heavy deep-red velvet curtains on the left and right, wooden flight cases and cable reels, a rolling clothes rack, a lit dressing-room mirror ringed with warm bulbs, coiled ropes, a ladder, strings of fairy lights, a clipboard pinned to a wall. Dim, moody, mostly dark deep plum and indigo shadows with small pools of warm amber light so it can sit behind website content. Cozy hand-painted animated-film background art with subtle grain. No people, no text."
+    },
+    {
+      "id": "prop-megaphone",
+      "model": "gemini-3-pro-image",
+      "aspect": "3:4",
+      "size": "1K",
+      "chroma": true,
+      "prompt": "A single cute cream-and-coral megaphone with a mint-green handle, tilted at a playful angle, with three small amber sound arcs coming out of it."
+    },
+    {
+      "id": "prop-clipboard",
+      "model": "gemini-3-pro-image",
+      "aspect": "3:4",
+      "size": "1K",
+      "chroma": true,
+      "prompt": "A single wooden clipboard with a gold clip holding a cream checklist with three rows of mint-green check marks and simple blank lines (no readable text), a small amber pencil lying across it, tilted at a playful angle."
     }
   ],
   "afterwards": [
@@ -138,7 +194,11 @@
       "aspect": "16:9",
       "size": "2K",
       "chroma": true,
-      "references": ["mastermind", "workhorse", "devils-advocate"],
+      "references": [
+        "mastermind",
+        "workhorse",
+        "devils-advocate"
+      ],
       "prompt": "Use the three characters from the reference images exactly as they look (same colors, outfits and props). They pose together as one team for a group photo: the owl Mastermind in the middle slightly in front, pointing forward; the horse Workhorse on the left giving a big thumbs-up while holding the clipboard; the red imp Devil's Advocate on the right peeking through the magnifying glass. Full bodies, all three fully visible, standing on nothing."
     }
   ]

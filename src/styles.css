@@ -581,3 +581,12 @@ input[type='range']::-moz-range-thumb { width: 22px; height: 22px; border-radius
 .hero-copy::before { content: ''; position: absolute; z-index: -1; left: 50%; top: 52%; width: min(1100px, 110vw); height: 78%; translate: -50% -50%; background: radial-gradient(closest-side, rgba(20, 11, 38, 0.5), rgba(20, 11, 38, 0.22) 60%, transparent); pointer-events: none; }
 .hero-sub, .ph-sub { text-shadow: 0 2px 14px rgba(20, 11, 38, 0.85), 0 1px 2px rgba(20, 11, 38, 0.6); }
 .hero-sub b, .ph-sub b { filter: brightness(1.12) saturate(1.1); }
+
+/* ---------------- optional extra artwork (shown only when the files exist) ---------------- */
+.plan-page .plan { background: linear-gradient(180deg, var(--night) 0%, rgba(20, 11, 38, 0.86) 20%, rgba(20, 11, 38, 0.9) 80%, var(--night) 100%), var(--backstage, none) center top / cover no-repeat, var(--night); }
+.plan-again { flex-direction: column; align-items: center; }
+.plan-again-btns { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+.celebrate { width: min(560px, 90vw); filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.5)); animation: bob 4s ease-in-out infinite; }
+.pp5 { left: 28%; top: 9%; width: clamp(44px, 4.4vw, 72px); } .pp5 > * { animation-delay: -3s; }
+.sp5 { right: 30%; bottom: 10%; width: clamp(50px, 5vw, 90px); }
+@media (max-width: 760px) { .pp5, .sp5 { display: none; } }

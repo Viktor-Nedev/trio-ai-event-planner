@@ -145,6 +145,7 @@ export default function Planner({ ready }: { ready: boolean }) {
       <div className="ph-prop pp2"><Prop id="prop-calendar" /></div>
       <div className="ph-prop pp3"><Prop id="prop-balloon" /></div>
       <div className="ph-prop pp4"><Prop id="prop-coins" /></div>
+      {IMG['prop-clipboard'] && <div className="ph-prop pp5"><Prop id="prop-clipboard" /></div>}
       <div className="ph-copy">
         <p className="eyebrow ph-eyebrow"><span className="pulse" /> Backstage · the planner</p>
         <h1 className="display ph-title" aria-label="Hand the trio your event.">
@@ -169,7 +170,7 @@ export default function Planner({ ready }: { ready: boolean }) {
       <button className="ph-down" onClick={() => scrollToId('plan')} aria-label="Scroll to the form">↓</button>
     </section>
 
-    <section className="plan" id="plan">
+    <section className="plan" id="plan" style={IMG['backstage'] ? { '--backstage': `url(${IMG['backstage']})` } as React.CSSProperties : undefined}>
       <div className="plan-grid">
         {/* ---------------- Ticket form ---------------- */}
         <form className="ticket" onSubmit={(e) => { e.preventDefault(); start(); }}>
@@ -280,7 +281,7 @@ export default function Planner({ ready }: { ready: boolean }) {
           <div className="crew">
             {(['mastermind', 'workhorse', 'advocate'] as const).map((a, i) => (
               <div key={a} className={`crew-member cm-${AGENT_META[a].color} ${active === a ? 'active' : ''} ${phase === 'done' ? 'done' : ''}`}>
-                <div className="crew-avatar"><Mascot id={a} /></div>
+                <div className="crew-avatar"><Mascot id={a} active={active === a} /></div>
                 <b>{AGENT_META[a].name}</b>
                 <small>{active === a ? (a === 'advocate' ? `reviewing · round ${phaseDetail}` : a === 'workhorse' && phase === 'revise' ? 'fixing issues' : 'thinking…') : phase === 'done' ? 'done' : 'idle'}</small>
                 {i < 2 && <span className={`crew-link ${(i === 0 && (phase === 'workhorse' || phase === 'advocate' || phase === 'revise' || phase === 'done')) || (i === 1 && (phase === 'advocate' || phase === 'revise' || phase === 'done')) ? 'lit' : ''}`} />}
@@ -331,8 +332,11 @@ export default function Planner({ ready }: { ready: boolean }) {
       {result && <Results result={result} />}
       {result && (
         <div className="plan-again">
-          <button className="btn-ghost" onClick={() => scrollToId('plan')}>↑ Tweak the brief and run again</button>
-          <button className="btn-ghost" onClick={() => go('home', 'agents')}>Meet the agents properly →</button>
+          {IMG['trio-celebrate'] && <img className="celebrate" src={IMG['trio-celebrate']} alt="The trio celebrating the approved plan" />}
+          <div className="plan-again-btns">
+            <button className="btn-ghost" onClick={() => scrollToId('plan')}>↑ Tweak the brief and run again</button>
+            <button className="btn-ghost" onClick={() => go('home', 'agents')}>Meet the agents properly →</button>
+          </div>
         </div>
       )}
     </section>

@@ -9,8 +9,9 @@ export const IMG: Record<string, string> = Object.fromEntries(
 type MascotId = 'mastermind' | 'workhorse' | 'advocate';
 const FILE: Record<MascotId, string> = { mastermind: 'mastermind', workhorse: 'workhorse', advocate: 'devils-advocate' };
 
-export function Mascot({ id, className, style }: { id: MascotId; className?: string; style?: CSSProperties }) {
-  const src = IMG[FILE[id]];
+export function Mascot({ id, className, style, active }: { id: MascotId; className?: string; style?: CSSProperties; active?: boolean }) {
+  // An optional "<name>-active" action pose is shown while that agent is working.
+  const src = (active && IMG[`${FILE[id]}-active`]) || IMG[FILE[id]];
   if (src) return <img src={src} alt="" className={`mascot-img ${className ?? ''}`} style={style} draggable={false} />;
   return (
     <svg viewBox="0 0 200 220" className={`mascot-svg ${className ?? ''}`} style={style} aria-hidden>
